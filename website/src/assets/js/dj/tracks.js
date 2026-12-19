@@ -16,27 +16,54 @@ const chords = (s) =>
 
 export const TRACKS = [
   {
+    id: "relay",
+    name: "Relay",
+    style: "Minimal Tech House",
+    suggestedBpm: 128,
+    swing: 0.13,
+    layers: {
+      drums: drums("k - h p kc h h - k p h - kc - h h"),
+      bass: notes("- - 0 - - 0 - 1 - - 0 0 - - 3 -"),
+      chords: chords("- - - - - - 3,4,6 - - - - - - 2,5 - -"),
+      lead: notes("- - - 3 - - - - - 5 - - - - - 2"),
+    },
+    answer: {
+      bass: notes("- - 0 - - 0 - 1 - 0 - 3 - - 1 -"),
+      drums: drums("k - h p kc - h - k p h p kc h p -"),
+      chords: chords("- 2,5 - - - - 3,4,6 - - - - - - - - -"),
+      lead: notes("- - - 3 - - - - 5 - 4 - 3 - - 0"),
+    },
+  },
+  {
     id: "house",
-    name: "Night Drive",
+    name: "Half Light",
     style: "House",
     suggestedBpm: 124,
     layers: {
-      drums: drums("k - h - ks - h - k - h - ks - h h"),
-      bass: notes("0 - - 0 - - 0 - 2 - - 2 - - 1 -"),
-      chords: chords("0,2,4 - - - - - 0,2,4 - 1,3,5 - - - - - - -"),
-      lead: notes("- - 7 - - 5 - - - - 8 - 7 - - -"),
+      drums: drums("k - h - kc - h p k - h - kc p h -"),
+      bass: notes("- - 0 - - 0 - 3 - - 0 - - 4 - 3"),
+      chords: chords("- - - 1,3,4,5 - - - - - - 3,4,7 - - - - -"),
+      lead: notes("- - - - - - 3 - 4 - - - - 5 - -"),
+    },
+    answer: {
+      chords: chords("- - - 2,4,5 - - - - - - 1,3,4,5 - - - - -"),
+      lead: notes("- 6 - - - - 5 - - - - 3 - - 2 -"),
     },
   },
   {
     id: "breaks",
-    name: "Broken Glass",
+    name: "Slipstream",
     style: "Breakbeat",
     suggestedBpm: 132,
     layers: {
-      drums: drums("k - h - s - h k - k h - s - h h"),
-      bass: notes("0 - - 0 - 3 - - 0 - 2 - - - 4 -"),
-      chords: chords("- - 0,2,4 - - - - - - - 1,3,5 - - - - -"),
-      lead: notes("- 6 - - 8 - - 6 - - - 9 - 7 - -"),
+      drums: drums("k - h - sc - h k - - kh - c - h p"),
+      bass: notes("0 - - 3 - - 0 - - 0 - - - - 4 -"),
+      chords: chords("- 3,4,7 - - - - - - - - - - - 2,4,5 - -"),
+      lead: notes("- - - 5 - - - - - 3 - - - - - -"),
+    },
+    answer: {
+      chords: chords("- - - 2,4,5 - - - - - - 1,3,4,5 - - - - -"),
+      lead: notes("- - 7 - - 6 - - 5 - - - - - - 3"),
     },
   },
   {
@@ -117,14 +144,18 @@ export const TRACKS = [
   },
   {
     id: "techno",
-    name: "Warehouse",
+    name: "Pressure Cut",
     style: "Techno",
     suggestedBpm: 130,
     layers: {
-      drums: drums("k - h - kc - h - k - h - kc - h h"),
-      bass: notes("- - 0 0 - - 0 0 - - 0 0 - - 2 0"),
-      chords: chords("- - - - - - - - - - 0,2 - - - - -"),
-      lead: notes("5 - - 5 - - 5 - - 5 - - 7 - - -"),
+      drums: drums("k - h p k - h - k p h - kc - h h"),
+      bass: notes("- 0 - 0 - - 0 - - 0 - 3 - - 0 4"),
+      chords: chords("- - - - - - 3,5,7 - - - - - - - 4,5 -"),
+      lead: notes("- - - 3 - - - - 5 - - 3 - - - -"),
+    },
+    answer: {
+      chords: chords("- - - 2,4,5 - - - - - - 1,3,4,5 - - - - -"),
+      lead: notes("- - - 3 - - - 4 - - 5 - - 2 - -"),
     },
   },
   {
@@ -238,3 +269,13 @@ export function validateTrack(track) {
   }
   return problems;
 }
+
+// Let the hook breathe in bar two, then resolve it in bar four.
+// Degrees 0–9 are A C D E G, repeated one octave up.
+export function layersForBar(track, bar) {
+  if (!track.answer) return track.layers;
+  if (bar % 4 === 1) return { ...track.layers, lead: rests };
+  if (bar % 4 === 3) return { ...track.layers, ...track.answer };
+  return track.layers;
+}
+const rests = Array(STEPS).fill(null);

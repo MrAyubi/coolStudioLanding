@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>DJ Deck</title>
+    <title>Pelak 21 — DJ Deck</title>
     <link rel="stylesheet" href="./assets/styles/dj.scss">
 </head>
 
@@ -21,13 +21,14 @@
 
         <!-- Browsers block audio until the visitor interacts, so the deck waits for this -->
         <button class="dj__start" type="button">
-            <span class="dj__start-title">Press to start</span>
-            <span class="dj__start-hint">click, tap or press any key</span>
+            <span class="intro-disc"><img src="./assets/pelak/wordmark.svg" alt="Pelak 21"></span>
+            <span class="enter">▶ &nbsp; Start mixing</span>
+            <span class="hint">RELAY &nbsp; / &nbsp; 128 BPM &nbsp; / &nbsp; MASHHAD</span>
         </button>
 
         <!-- Knobs and the crossfader are 0–1 sliders; --value mirrors aria-valuenow for the CSS -->
         <main class="dj__mixer" hidden>
-            <h1 class="dj__title" tabindex="-1">DJ Deck</h1>
+            <h1 class="dj__title" tabindex="-1"><img src="./assets/pelak/wordmark.svg" alt="Pelak 21"><span>DJ DECK</span><small>MASHHAD &nbsp; / &nbsp; IR</small></h1>
 
             <section class="dj__deck dj__deck--a" data-deck="a" aria-label="Deck A">
                 <h2 class="dj__deck-name">Deck A</h2>
@@ -97,7 +98,7 @@
                     <div class="dj__knob dj__tempo" role="slider" tabindex="0" aria-label="Master tempo"
                         aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6" aria-valuetext="120 BPM"
                         style="--value: 0.6"></div>
-                    <span class="dj__tempo-value"><span class="dj__tempo-bpm">120</span> BPM</span>
+                    <span class="dj__tempo-value"><span class="dj__tempo-bpm">128</span> BPM</span>
                 </div>
 
                 <div class="dj__master-out">
@@ -185,6 +186,17 @@
                     <button class="dj__pad" type="button" data-layer="lead" aria-pressed="false"
                         aria-label="Mute Lead, deck B">Lead</button>
                 </div>
+            </section>
+            <section class="dj__shots" aria-label="FX pads">
+                <h2>FX PADS <small> TAP OR PRESS 1–8</small></h2>
+                <button type="button" class="dj__pad" data-fx="1"><b>1</b> Vox chop</button>
+                <button type="button" class="dj__pad" data-fx="2"><b>2</b> Metal</button>
+                <button type="button" class="dj__pad" data-fx="3"><b>3</b> Laser</button>
+                <button type="button" class="dj__pad" data-fx="4"><b>4</b> Scratch</button>
+                <button type="button" class="dj__pad" data-fx="5"><b>5</b> Glitch</button>
+                <button type="button" class="dj__pad" data-fx="6"><b>6</b> Sub hit</button>
+                <button type="button" class="dj__pad" data-fx="7"><b>7</b> Rise</button>
+                <button type="button" class="dj__pad" data-fx="8"><b>8</b> Robot</button>
             </section>
         </main>
     </div>

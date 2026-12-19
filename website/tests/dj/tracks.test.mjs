@@ -13,12 +13,12 @@ test("all presets are valid", () => {
   for (const t of TRACKS) assert.deepEqual(validateTrack(t), [], t.id);
 });
 
-test("ids are unique and cover the original six plus eight new genres", () => {
+test("ids are unique and cover the full preset library", () => {
   const ids = TRACKS.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual([...ids].sort(), [
     "afrobeat", "ambient", "breaks", "disco", "dub", "electro", "hiphop",
-    "house", "latin", "lofi", "minimal", "synthwave", "techno", "trance",
+    "house", "latin", "lofi", "minimal", "relay", "synthwave", "techno", "trance",
   ]);
   assert.deepEqual(LAYERS, ["drums", "bass", "chords", "lead"]);
 });

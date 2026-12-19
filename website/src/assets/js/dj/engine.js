@@ -1,6 +1,7 @@
 // Audio engine: two decks on one shared step grid, crossfader, master FX + limiter.
+import { firePad } from './pads.js';
 import { createScheduler } from './scheduler.js';
-import { getTrack, LAYERS } from './tracks.js';
+import { getTrack, layersForBar, LAYERS } from './tracks.js';
 import * as synth from './synth.js';
 import { noteToHz, clampBpm, stepDuration, crossfadeGains, sweepToFilter, eqToDb, swingOffset } from './music.js';
 
@@ -182,11 +183,12 @@ export function createEngine(opts = {}) {
     internals.set(deck, { layerGains, muted, xf, analyser, trigger });
     function trigger(i, gridTime, sd, dropping) {
       const track = getTrack(trackId);
+      const layers = layersForBar(track, bar);
       // Each deck swings its own track; the shared grid itself stays straight.
       const time = gridTime + swingOffset(i, track.swing, sd);
       LAYERS.forEach((l) => {
         if (muted[l] || (dropping && DROP_LAYERS.includes(l))) return;
-        const s = track.layers[l][i];
+        const s = layers[l][i];
         const dest = layerGains[l];
         if (l === 'drums') {
           if (s.includes('k')) {
@@ -195,15 +197,17 @@ export function createEngine(opts = {}) {
             pump.gain.setTargetAtTime(1, time + PUMP_HOLD, PUMP_RELEASE);
           }
           if (s.includes('s')) synth.snare(ctx, dest, time);
-          if (s.includes('h')) synth.hat(ctx, dest, time);
+          if (s.includes('h')) synth.hat(ctx, dest, time, track.id === "relay" && i % 4 === 2);
           if (s.includes('c')) synth.clap(ctx, dest, time);
           if (s.includes('p')) synth.perc(ctx, dest, time);
         } else if (s === null) {
           return;
         } else if (l === 'bass') {
-          synth.bass(ctx, dest, time, noteToHz(s, -1), 1.8 * sd);
+          synth.bass(ctx, dest, time, noteToHz(s, -1), (track.id === "relay" ? 1.12 : 1.8) * sd);
         } else if (l === 'chords') {
-          synth.chord(ctx, dest, time, s.map((d) => noteToHz(d, 0)), 3.8 * sd);
+          synth.chord(ctx, dest, time, s.map((d) => noteToHz(d, 0)), (track.id === "relay" ? 1.65 : 3.8) * sd, !!track.answer);
+        } else if (track.id === "relay") {
+          synth.relay(ctx, dest, time, noteToHz(s, 1), sd);
         } else {
           synth.pluck(ctx, dest, time, noteToHz(s, 1));
         }
@@ -225,7 +229,11 @@ export function createEngine(opts = {}) {
     });
   }
 
+  let bar = -1;
+  let nextBeat = 0;
   function onStep(i, time) {
+    nextBeat = time + stepDuration(bpm);
+    if (i === 0) bar = (bar + 1) % 4;
     const sd = stepDuration(bpm);
     if (dropPending) {
       dropPending = false;
@@ -256,6 +264,17 @@ export function createEngine(opts = {}) {
   const scheduler = createScheduler({
     ctx,
     getBpm: () => bpm,
+    hitPad(id) {
+      const now = ctx.currentTime;
+      const sd = stepDuration(bpm);
+      // The scheduler looks ahead. Use the nearest still-upcoming grid tick.
+      let at = now;
+      if (scheduler.running && nextBeat > now) {
+        at = nextBeat;
+        while (at - sd >= now) at -= sd;
+      }
+      firePad(ctx, mix, id, at, sd);
+    },
     onStep,
     lookahead: so.lookahead,
     intervalMs: so.intervalMs,

@@ -1,678 +1,80 @@
-// DJ deck page (dj.html). Palette, fonts, fluid() and $bp-phone come from base.scss,
-// like every other page; its global output (black textured body background, resets)
-// suits this page too. Safari 14 floor: no flex `gap`, no `aspect-ratio`, no `inset`.
-// Controls are styled at rest here; djDeck.js wires them up.
-@use "./base" as *;
-
-$dj-panel: $font-dark;
-$dj-ink: $font-light;
-$dj-line: #000;
-$dj-accent-a: $retro-orange;
-$dj-accent-b: $retro-light-blue;
-$dj-shadow: 4px 4px 0 $dj-line;
-$dj-display: "streetOfRage", sans-serif;
-$dj-body: "Poppins", sans-serif;
-$dj-knob: fluid(40px, 56px);
-$dj-platter: fluid(140px, 220px);
-
-.dj {
-    min-height: 100vh;
-    font-family: $dj-body;
-    color: $dj-ink;
-
-    // ── "Press to start" gate ──────────────────────────────────────────────────
-    // Browsers block audio until the visitor interacts, so the engine is only
-    // created from this button (or a key press).
-    &__start {
-        position: fixed;
-        top: 0;
-        left: 0;
-        z-index: 10;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        height: 100%;
-        padding: 0 16px;
-        border: 0;
-        background: transparent;
-        color: $yelliw-vintage;
-        text-align: center;
-        cursor: pointer;
-
-        &[hidden] {
-            display: none;
-        }
-
-        &:focus-visible .dj__start-title {
-            outline: 3px solid $dj-accent-b;
-            outline-offset: 8px;
-        }
-    }
-
-    &__start-title {
-        font-family: $dj-display;
-        font-size: fluid(22px, 48px);
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        text-shadow: 3px 3px 0 $retro-red, 6px 6px 0 $dj-line;
-        animation: dj-press 1.2s ease-in-out infinite alternate;
-    }
-
-    &__start-hint {
-        margin-top: 1.25em;
-        font-size: fluid(14px, 18px);
-        color: $dj-accent-b;
-    }
-
-    // ── "Rotate your phone" overlay ────────────────────────────────────────────
-    // Only shown on touch phones held upright (see the media query at the end);
-    // rotating hides it by itself, "Continue anyway" hides it for the session.
-    &__rotate {
-        position: fixed;
-        top: 0;
-        left: 0;
-        z-index: 20;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        height: 100%;
-        padding: 0 16px;
-        background: $font-dark;
-        text-align: center;
-    }
-
-    &__rotate-icon {
-        width: 44px;
-        height: 76px;
-        margin-bottom: 28px;
-        border: 4px solid $yelliw-vintage;
-        border-radius: 10px;
-        box-shadow: 4px 4px 0 $retro-red;
-        animation: dj-rotate 2.4s ease-in-out infinite;
-    }
-
-    &__rotate-title {
-        margin: 0;
-        font-family: $dj-display;
-        font-size: 22px;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: $yelliw-vintage;
-        text-shadow: 3px 3px 0 $retro-red;
-    }
-
-    &__rotate-text {
-        margin: 12px 0 28px;
-        font-size: 15px;
-        color: $white-vintage;
-    }
-
-    &__rotate-skip {
-        padding: 12px 20px;
-        border: 2px solid $dj-accent-b;
-        border-radius: 8px;
-        background: transparent;
-        color: $dj-accent-b;
-        font-family: $dj-display;
-        font-size: 12px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        cursor: pointer;
-    }
-
-    // ── Mixer layout: deck A | centre | deck B ─────────────────────────────────
-    &__mixer {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr);
-        grid-template-areas:
-            "title title title"
-            "deck-a centre deck-b";
-        gap: fluid(12px, 32px);
-        align-items: start;
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: fluid(16px, 40px);
-
-        &[hidden] {
-            display: none;
-        }
-    }
-
-    &__title {
-        grid-area: title;
-        justify-self: center;
-        font-family: $dj-display;
-        font-size: fluid(24px, 44px);
-        font-weight: normal;
-        letter-spacing: 0.1em;
-        color: $yelliw-vintage;
-        text-shadow: 3px 3px 0 $retro-red, 6px 6px 0 $dj-line;
-        outline: none;
-    }
-
-    &__label {
-        font-family: $dj-display;
-        font-size: 10px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: $white-vintage;
-    }
-
-    // ── Deck panel ─────────────────────────────────────────────────────────────
-    &__deck,
-    &__centre {
-        --accent: #{$yelliw-vintage};
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: center;
-        gap: fluid(12px, 20px);
-        min-width: 0;
-        padding: fluid(12px, 24px);
-        border: 3px solid var(--accent);
-        border-radius: 12px;
-        background: $dj-panel;
-        box-shadow: $dj-shadow;
-    }
-
-    &__deck--a {
-        grid-area: deck-a;
-        --accent: #{$dj-accent-a};
-    }
-
-    &__deck--b {
-        grid-area: deck-b;
-        --accent: #{$dj-accent-b};
-    }
-
-    // Keeps its own height but sits on the decks' bottom edge.
-    &__centre {
-        grid-area: centre;
-        align-self: end;
-        --accent: #{$yelliw-vintage};
-    }
-
-    &__deck-name {
-        font-family: $dj-display;
-        font-size: fluid(14px, 22px);
-        font-weight: normal;
-        letter-spacing: 0.1em;
-        color: var(--accent);
-        text-shadow: 2px 2px 0 $dj-line;
-    }
-
-    // Vinyl: grooves, a coloured label and a marker so rotation is visible.
-    // visuals.js spins the label (the marker hangs off it); the platter itself
-    // stays still so its offset shadow doesn't orbit.
-    &__platter {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: $dj-platter;
-        height: $dj-platter;
-        max-width: 100%;
-        border: 3px solid $dj-line;
-        border-radius: 50%;
-        background:
-            repeating-radial-gradient(circle, #111 0 2px, #1c1c1c 2px 4px);
-        box-shadow: 0 0 0 4px var(--accent), $dj-shadow;
-    }
-
-    // Beat pulse on the first step of each bar (off with reduced motion).
-    &__platter--pulse {
-        animation: dj-pulse 0.3s ease-out;
-    }
-
-    &__platter-label {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 36%;
-        height: 36%;
-        border: 3px solid $dj-line;
-        border-radius: 50%;
-        background: var(--accent);
-        font-family: $dj-display;
-        font-size: fluid(16px, 24px);
-        color: $font-dark;
-
-        // Marker on the vinyl, between the rim and the label. The label is 36%
-        // of the platter, so -72% / 60% of it sit at about 6% / 22% of the platter.
-        &::after {
-            content: "";
-            position: absolute;
-            top: -72%;
-            left: 50%;
-            width: 4px;
-            height: 60%;
-            margin-left: -2px;
-            border-radius: 2px;
-            background: $white-vintage;
-        }
-    }
-
-    // ── Transport: play + track ────────────────────────────────────────────────
-    &__transport {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: end;
-        gap: 12px;
-        width: 100%;
-    }
-
-    &__play,
-    &__drop,
-    &__pad {
-        border: 3px solid $dj-line;
-        border-radius: 8px;
-        font-family: $dj-display;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        cursor: pointer;
-        box-shadow: $dj-shadow;
-        transition: transform 80ms ease-out, box-shadow 80ms ease-out, filter 120ms;
-
-        &:active {
-            transform: translate(3px, 3px);
-            box-shadow: 1px 1px 0 $dj-line;
-        }
-
-        &:focus-visible {
-            outline: 3px solid $white-vintage;
-            outline-offset: 3px;
-        }
-    }
-
-    &__play {
-        min-width: 88px;
-        min-height: 44px;
-        padding: 0 16px;
-        background: var(--accent);
-        color: $font-dark;
-        font-size: 14px;
-    }
-
-    &__track {
-        display: grid;
-        gap: 4px;
-        min-width: 0;
-    }
-
-    &__track-select {
-        width: 100%;
-        min-height: 44px;
-        padding: 0 8px;
-        border: 3px solid $dj-line;
-        border-radius: 8px;
-        background: $font-light;
-        color: $font-dark;
-        font-size: 14px;
-    }
-
-    // ── Knobs + meter ──────────────────────────────────────────────────────────
-    &__strip {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: stretch;
-        gap: 12px;
-        width: 100%;
-    }
-
-    &__knobs {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(#{$dj-knob}, 1fr));
-        gap: 12px 8px;
-        justify-items: center;
-        // The strip stretches this grid to the meter's height; keep the rows
-        // packed at the top so labels sit right under their knobs.
-        align-content: start;
-        min-width: 0;
-    }
-
-    &__control {
-        display: grid;
-        justify-items: center;
-        align-content: start;
-        gap: 6px;
-    }
-
-    // A knob is a 0–1 slider; --value sets the pointer angle (-135deg to +135deg).
-    &__knob {
-        --value: 0.5;
-        position: relative;
-        width: $dj-knob;
-        height: $dj-knob;
-        border: 3px solid $dj-line;
-        border-radius: 50%;
-        background:
-            radial-gradient(circle at 35% 30%, #4a535b 0 20%, #2b3238 60%, #1a1f23 100%);
-        box-shadow: 0 0 0 3px var(--accent), 3px 3px 0 3px $dj-line;
-        cursor: ns-resize;
-        touch-action: none;
-
-        &::after {
-            content: "";
-            position: absolute;
-            top: 8%;
-            left: 50%;
-            width: 4px;
-            height: 38%;
-            margin-left: -2px;
-            border-radius: 2px;
-            background: $white-vintage;
-            transform-origin: 50% 110%;
-            transform: rotate(calc(var(--value) * 270deg - 135deg));
-        }
-
-        &:focus-visible {
-            outline: 3px solid $white-vintage;
-            outline-offset: 6px;
-        }
-    }
-
-    &__meter {
-        width: 16px;
-        height: 100%;
-        min-height: 120px;
-        border: 3px solid $dj-line;
-        border-radius: 4px;
-        background: #0d0f11;
-
-        // Master meter sits beside the scope, so it matches the scope's height.
-        &--master {
-            min-height: 0;
-        }
-    }
-
-    // ── Layer pads ─────────────────────────────────────────────────────────────
-    &__pads {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        width: 100%;
-    }
-
-    // Lit = layer playing; pressed (aria-pressed="true") = layer muted.
-    &__pad {
-        min-height: 48px;
-        padding: 0 4px;
-        background: var(--accent);
-        color: $font-dark;
-        font-size: 11px;
-
-        &[aria-pressed="true"] {
-            background: #3a4148;
-            color: $white-vintage;
-            filter: saturate(0.4);
-        }
-    }
-
-    // ── Centre column ──────────────────────────────────────────────────────────
-    &__tempo-wrap {
-        display: grid;
-        grid-auto-flow: column;
-        align-items: center;
-        gap: 16px;
-    }
-
-    &__tempo-value {
-        font-family: $dj-display;
-        font-size: 12px;
-        color: $white-vintage;
-    }
-
-    // Fixed three-digit box so going from 100 to 99 BPM doesn't shift the knob.
-    &__tempo-bpm {
-        display: inline-block;
-        width: 3ch;
-        font-size: fluid(18px, 26px);
-        font-variant-numeric: tabular-nums;
-        text-align: right;
-        color: $yelliw-vintage;
-    }
-
-    &__drop {
-        width: 100%;
-        min-height: 56px;
-        background: $retro-red;
-        color: $font-light;
-        font-size: fluid(16px, 22px);
-        text-shadow: 2px 2px 0 $dj-line;
-    }
-
-    // Effects pad: --x / --y (0–1) place the puck; y = 0 is the bottom edge.
-    &__xy {
-        --x: 0;
-        --y: 0;
-        position: relative;
-        width: 100%;
-        border: 3px solid $dj-line;
-        border-radius: 8px;
-        // rgba(124, 74, 168) is $pastile-purple; #3d2454 is it darkened
-        background:
-            linear-gradient(rgba(124, 74, 168, 0.35) 1px, transparent 1px) 0 0 / 25% 25%,
-            linear-gradient(90deg, rgba(124, 74, 168, 0.35) 1px, transparent 1px) 0 0 / 25% 25%,
-            linear-gradient(135deg, #3d2454, #12091c);
-        box-shadow: $dj-shadow;
-        cursor: crosshair;
-        touch-action: none;
-
-        // Square without aspect-ratio (Safari 14): padding % follows the width.
-        &::before {
-            content: "";
-            display: block;
-            padding-top: 100%;
-        }
-
-        &:focus-visible {
-            outline: 3px solid $white-vintage;
-            outline-offset: 3px;
-        }
-    }
-
-    &__xy-puck {
-        position: absolute;
-        left: calc(var(--x) * 100%);
-        bottom: calc(var(--y) * 100%);
-        width: 28px;
-        height: 28px;
-        margin: 0 0 -14px -14px;
-        border: 3px solid $dj-line;
-        border-radius: 50%;
-        background: $yelliw-vintage;
-        box-shadow: 0 0 12px $yelliw-vintage;
-        pointer-events: none;
-    }
-
-    &__xy-axis {
-        position: absolute;
-        font-family: $dj-display;
-        font-size: 9px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: $white-vintage;
-        opacity: 0.8;
-        pointer-events: none;
-
-        &--x {
-            right: 8px;
-            bottom: 6px;
-        }
-
-        &--y {
-            top: 8px;
-            left: 6px;
-        }
-    }
-
-    // Master output: waveform scope + master level meter.
-    &__master-out {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 12px;
-        width: 100%;
-    }
-
-    &__scope {
-        display: block;
-        width: 100%;
-        height: 72px;
-        border: 3px solid $dj-line;
-        border-radius: 8px;
-        background: #0d0f11;
-    }
-
-    &__xfade {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-    }
-
-    &__xfade-end {
-        font-family: $dj-display;
-        font-size: 14px;
-        color: $white-vintage;
-
-        &:first-child {
-            color: $dj-accent-a;
-        }
-
-        &:last-child {
-            color: $dj-accent-b;
-        }
-    }
-
-    // Crossfader: a 0–1 slider; --value places the handle along the track.
-    &__crossfader {
-        --value: 0.5;
-        position: relative;
-        height: 44px;
-        cursor: ew-resize;
-        touch-action: none;
-
-        &::before {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
-            height: 10px;
-            margin-top: -5px;
-            border: 3px solid $dj-line;
-            border-radius: 5px;
-            background: linear-gradient(90deg, $dj-accent-a, $dj-accent-b);
-        }
-
-        &:focus-visible {
-            outline: 3px solid $white-vintage;
-            outline-offset: 3px;
-        }
-    }
-
-    &__crossfader-handle {
-        position: absolute;
-        top: 50%;
-        left: calc(var(--value) * (100% - 28px));
-        width: 28px;
-        height: 40px;
-        margin-top: -20px;
-        border: 3px solid $dj-line;
-        border-radius: 6px;
-        background:
-            linear-gradient($dj-line, $dj-line) center / 4px 60% no-repeat,
-            $white-vintage;
-        box-shadow: 3px 3px 0 $dj-line;
-        pointer-events: none;
-    }
-
-    // ── Fallback when the browser has no Web Audio ─────────────────────────────
-    &__unsupported {
-        max-width: 32em;
-        margin: 20vh auto 0;
-        padding: 0 16px;
-        font-family: $dj-display;
-        font-size: fluid(14px, 20px);
-        line-height: 1.6;
-        text-align: center;
-        color: $yelliw-vintage;
-    }
+@font-face {
+  font-family: Drive;
+  src: url("../pelak/Pelak21Drive.woff2") format("woff2");
+  font-display: swap;
 }
-
-// ── Phone: stacked, 16 px gutters ──────────────────────────────────────────────
-@media (max-width: $bp-phone) {
-    .dj__mixer {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas:
-            "title"
-            "deck-a"
-            "centre"
-            "deck-b";
-        gap: 16px;
-        padding: 16px;
-    }
-
-    .dj__xy {
-        width: min(100%, 320px);
-    }
-
-    // Five knobs share ~280 px: tighter labels so FILTER and HIGH don't touch.
-    .dj__label {
-        font-size: 9px;
-        letter-spacing: 0.02em;
-    }
+$blue: #0036a5;
+$ivory: #f5ead2;
+$line: rgba($ivory,.44);
+$grooves: repeating-radial-gradient(circle, transparent 0 4px, rgba($ivory,.35) 4px 5px);
+* { box-sizing:border-box; }
+body { margin:0; background:$blue; color:$ivory; font: bold 12px Arial,sans-serif; }
+[hidden],.dj__rotate { display:none!important; }
+button,select { color:inherit; font:inherit; background:none; border:1px solid; cursor:pointer; border-radius:0; }
+button { text-transform:uppercase; touch-action:manipulation; }
+button:active { transform:translateY(2px); }
+:focus-visible { outline:3px double currentColor; outline-offset:3px; }
+h1,h2 { margin:0; font:normal 20px Drive,Arial,sans-serif; text-transform:uppercase; }
+small,.hint,.dj__label,.dj__xy-axis { font: bold 11px/1.2 'Courier New',monospace; letter-spacing:.08em; text-transform:uppercase; }
+.dj__start {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3vh; width:100%; min-height:100vh; min-height:100svh; border:none;
+  .intro-disc { width:min(80vw,62vh,600px); aspect-ratio:1; border-radius:50%; background:$grooves; display:grid; place-items:center; position:relative; }
+  .intro-disc::before { content:""; position:absolute; inset:19%; border:1px solid $ivory; border-radius:50%; background:$blue; }
+  img { position:relative; width:46%; }
+  .enter { background:$ivory; color:$blue; padding:16px 30px; font:18px Drive,Arial,sans-serif; }
+  &:hover .enter { outline:1px solid $ivory; outline-offset:5px; }
 }
-
-// Touch phones held upright: ask for landscape until they rotate or skip.
-@media (max-width: $bp-phone) and (orientation: portrait) and (pointer: coarse) {
-    .dj:not(.dj--rotate-dismissed) .dj__rotate {
-        display: flex;
-    }
-}
-
-@keyframes dj-rotate {
-    0%,
-    25% {
-        transform: rotate(0deg);
-    }
-
-    55%,
-    100% {
-        transform: rotate(-90deg);
-    }
-}
-
-@keyframes dj-press {
-    from {
-        opacity: 1;
-    }
-
-    to {
-        opacity: 0.4;
-    }
-}
-
-@keyframes dj-pulse {
-    from {
-        box-shadow: 0 0 0 10px var(--accent), 0 0 28px 6px var(--accent), $dj-shadow;
-    }
-
-    to {
-        box-shadow: 0 0 0 4px var(--accent), $dj-shadow;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .dj *,
-    .dj *::before,
-    .dj *::after {
-        animation: none !important;
-        transition: none !important;
-    }
+.dj__mixer { max-width:1420px; margin:auto; padding:16px 3vw 26px; display:grid; grid-template-columns: minmax(0,1fr) minmax(0,.84fr) minmax(0,1fr); gap:18px 0; }
+.dj__title,.dj__shots { grid-column:1/-1; }
+.dj__title { display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid; padding-bottom:14px; outline:none; }
+.dj__title img { width:114px; }
+.dj__title span { font-size:clamp(20px,3vw,44px); }
+.dj__deck,.dj__centre { display:flex; flex-direction:column; gap:14px; min-width:0; justify-content:space-between; }
+.dj__deck--a { padding-right:2vw; }
+.dj__deck--b { padding-left:2vw; }
+.dj__centre { padding:0 2vw; border-inline:1px solid $line; }
+.dj__deck-name,.dj__shots h2 { display:flex; align-items:center; gap:12px; }
+.dj__deck-name:after,.dj__shots h2:after { content:""; height:1px; background:$line; flex:1; }
+.dj__platter { align-self:center; width:min(26vh,21vw,270px); aspect-ratio:1; background:$grooves; border:1px solid; border-radius:50%; display:grid; place-items:center; }
+.dj__platter-label { width:49%; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:$ivory; color:$blue; font:clamp(28px,4.2vw,66px) Drive,Arial,sans-serif; }
+.dj__transport,.dj__strip,.dj__master-out,.dj__xfade,.dj__tempo-wrap { display:flex; align-items:center; gap:12px; }
+.dj__track { min-width:0; flex:1; }
+.dj__track .dj__label { display:none; }
+select { width:100%; padding:0 8px; height:44px; background:$blue; }
+.dj__play,.dj__drop { font:16px Drive,Arial,sans-serif; min-height:44px; padding:0 14px; background:$ivory; color:$blue; border-color:$ivory; }
+.dj__knobs,.dj__pads,.dj__shots { display:grid; gap:6px; }
+.dj__knobs { flex:1; grid-template-columns:repeat(5,1fr); }
+.dj__control { display:grid; gap:7px; justify-items:center; }
+.dj__knob { position:relative; width:clamp(32px,3.55vw,52px); aspect-ratio:1; border:1px solid; border-radius:50%; cursor:ns-resize; touch-action:none; background:radial-gradient(circle,$ivory 0 53%,transparent 55%); }
+.dj__knob::after { content:""; position:absolute; inset:14% 46% 50%; background:$blue; transform-origin:50% 100%; transform:rotate(calc(var(--value)*270deg - 135deg)); }
+.dj__meter,.dj__scope { --accent:#f5ead2; height:65px; width:9px; background:rgba($ivory,.13); }
+.dj__scope { flex:1; min-width:0; }
+.dj__pads { grid-template-columns:repeat(4,1fr); }
+.dj__pad { min-height:42px; padding:0 3px; background:$ivory; color:$blue; border:1px solid $ivory; font-size:11px; }
+.dj__pad[aria-pressed=true],.dj__play[aria-pressed=true] { background:$blue; color:$ivory; }
+.dj__tempo-wrap { justify-content:center; font:clamp(16px,1.8vw,25px) Drive,Arial,sans-serif; }
+.dj__xy { position:relative; flex:1; min-height:126px; touch-action:none; cursor:crosshair; margin:6px; border:1px solid; background:linear-gradient($line 1px,transparent 1px),linear-gradient(90deg,$line 1px,transparent 1px); background-size:10% 12.5%; }
+.dj__xy-axis { position:absolute; background:$blue; padding:4px; pointer-events:none; }
+.dj__xy-axis--x { bottom:4px; right:4px; }
+.dj__xy-axis--y { left:4px; top:4px; }
+.dj__xy-puck { position:absolute; left:calc(var(--x)*100%); bottom:calc(var(--y)*100%); margin:0 0 -10px -10px; width:20px; height:20px; background:$ivory; border-radius:50%; pointer-events:none; z-index:1; }
+.dj__xfade { font:18px Drive,Arial,sans-serif; }
+.dj__crossfader { position:relative; height:42px; flex:1; touch-action:none; cursor:ew-resize; background:linear-gradient($ivory,$ivory) center/100% 2px no-repeat,repeating-linear-gradient(90deg,$line 0 1px,transparent 1px 5%) center/100% 14px no-repeat; }
+.dj__crossfader-handle { position:absolute; left:calc(var(--value)*(100% - 28px)); width:28px; height:100%; background:$ivory; border-inline:4px double $blue; }
+.dj__shots { border-top:2px solid; padding-top:14px; grid-template-columns:repeat(8,1fr); gap:10px; }
+.dj__shots h2 { grid-column:1/-1; }
+.dj__shots button { display:flex; flex-direction:column; justify-content:space-between; align-items:start; padding:10px; min-height:78px; color:$ivory; background:$blue; }
+.dj__shots b { font:24px Drive,Arial,sans-serif; }
+.dj__shots button:is(:hover,:active,:focus-visible) { color:$blue; background:$ivory; }
+.dj__unsupported { text-align:center; margin:35vh auto; }
+@media(max-width:940px) { .dj__shots {grid-template-columns:repeat(4,1fr)} .dj__label {font-size:9px} }
+@media(max-width:760px) {
+  .dj__mixer {grid-template-columns:100%; padding:16px;}
+  .dj__deck,.dj__centre {padding:0; border:none;}
+  .dj__platter { width:min(48vw,200px); }
+  .dj__title small {display:none;}
+  .dj__knob {width:40px;}
+  .dj__shots {gap:5px;}
+  .dj__shots button {padding:6px; font-size:10px; min-height:64px;}
 }

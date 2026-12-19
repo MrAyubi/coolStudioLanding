@@ -12,7 +12,7 @@ import { startVisuals } from './dj/visuals.js';
 // Keys that shouldn't start the deck (focus navigation, modifiers, and Esc,
 // which browsers don't count as a user gesture).
 const IGNORED_START_KEYS = ['Tab', 'Escape', 'Shift', 'Control', 'Alt', 'Meta'];
-const DEFAULT_TRACKS = { a: 'house', b: 'breaks' };
+const DEFAULT_TRACKS = { a: 'relay', b: 'breaks' };
 const DEFAULT_BPM = 120;
 // Global shortcuts stay out of the way of focused form controls. Sliders and
 // the XY pad are not excluded: they only own the arrow/paging keys, which the
@@ -141,6 +141,25 @@ function wireControls(root) {
     toggles[key] = wireDeck(section, engine.decks[key === 'b' ? 1 : 0]);
   });
   wireMaster(root);
+  const pads = [...root.querySelectorAll('[data-fx]')];
+  function playPad(pad) {
+    engine.hitPad(Number(pad.dataset.fx));
+    pad.animate?.([{ filter: 'brightness(1.9)', transform: 'translateY(3px)' },
+      { filter: 'brightness(1)', transform: 'none' }], 210);
+  }
+  pads.forEach(pad => {
+    pad.addEventListener('pointerdown', e => {
+      if (e.button === 0) playPad(pad);
+    });
+    pad.addEventListener('click', e => {
+      if (e.detail === 0) playPad(pad);
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !/^[1-8]$/.test(e.key)) return;
+    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+    playPad(pads[Number(e.key) - 1]);
+  });
   wireShortcuts(toggles);
 }
 
@@ -210,7 +229,7 @@ async function start(root, fromPointer = false) {
     return;
   }
   try {
-    engine = createEngine();
+    engine = createEngine({ bpm: 128 });
   } catch (err) {
     failed = true;
     console.error('DJ engine could not be created:', err);
