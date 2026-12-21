@@ -9,7 +9,7 @@ const METER_FLOOR_DB = -48;
 const METER_DECAY = 0.3; // s: meters fall slowly so they don't flicker
 const MAX_FRAME_DT = 0.1; // s: cap a frame after a stall so nothing jumps
 const PULSE_CLASS = 'dj__platter--pulse';
-const PLATTER_DISC = '.dj__platter-label'; // spins; the platter keeps its shadow still
+const PLATTER_DISC = '.dj__platter .record'; // spins; the platter keeps its shadow still
 
 // RMS of an analyser frame: bytes are 128-centred (getByteTimeDomainData),
 // floats are -1..1 (getFloatTimeDomainData).

@@ -1,9 +1,10 @@
 // Audio engine: two decks on one shared step grid, crossfader, master FX + limiter.
-import { firePad } from './pads.js';
 import { createScheduler } from './scheduler.js';
-import { getTrack, layersForBar, LAYERS } from './tracks.js';
+import { getTrack, LAYERS } from './tracks.js';
 import * as synth from './synth.js';
 import { noteToHz, clampBpm, stepDuration, crossfadeGains, sweepToFilter, eqToDb, swingOffset } from './music.js';
+
+export const DEFAULT_TRACKS = { a: 'house', b: 'synthwave' };
 
 const TAU = 0.05;
 const GATE_TAU = 0.02;
@@ -83,7 +84,11 @@ export function createEngine(opts = {}) {
   const internals = new Map();
   const stepListeners = new Set(); // visuals: cb(stepIndex, time) per scheduled step
 
+  // The first playing deck leads the groove until it stops.
+  let leader;
   function createDeck(trackId) {
+    let selected = trackId;
+    let waiting = false;
     const layerGains = {};
     const muted = {};
     const low = node(ctx.createBiquadFilter());
@@ -137,11 +142,17 @@ export function createEngine(opts = {}) {
     let playing = false;
 
     const deck = {
-      get trackId() { return trackId; },
+      get trackId() { return selected; },
       get isPlaying() { return playing; },
-      setTrack(id) { if (getTrack(id)) trackId = id; },
+      setTrack(id) {
+        if (!getTrack(id)) return;
+        selected = id;
+        if (!playing) trackId = id;
+      },
       play() {
         if (playing) return;
+        waiting = scheduler.running;
+        if (!leader) leader = deck;
         playing = true;
         set(gate.gain, 1, ctx.currentTime, GATE_TAU);
         if (!scheduler.running) scheduler.start();
@@ -149,6 +160,9 @@ export function createEngine(opts = {}) {
       stop() {
         if (!playing) return;
         playing = false;
+        waiting = false;
+        trackId = selected;
+        if (leader === deck) leader = decks.find(d => d.isPlaying);
         set(gate.gain, 0, ctx.currentTime, GATE_TAU);
         if (!decks.some((d) => d.isPlaying)) stopGrid();
       },
@@ -180,15 +194,19 @@ export function createEngine(opts = {}) {
       isLayerMuted(layer) { return !!muted[layer]; },
     };
     // Grid-facing internals stay off the public Deck object.
-    internals.set(deck, { layerGains, muted, xf, analyser, trigger });
-    function trigger(i, gridTime, sd, dropping) {
+    function beginBeat() {
+      waiting = false;
+      trackId = selected;
+    }
+    internals.set(deck, { layerGains, muted, xf, analyser, trigger, beginBeat,
+      get swing() { return getTrack(trackId).swing; },
+    });
+    function trigger(i, time, sd, dropping) {
+      if (waiting) return;
       const track = getTrack(trackId);
-      const layers = layersForBar(track, bar);
-      // Each deck swings its own track; the shared grid itself stays straight.
-      const time = gridTime + swingOffset(i, track.swing, sd);
       LAYERS.forEach((l) => {
         if (muted[l] || (dropping && DROP_LAYERS.includes(l))) return;
-        const s = layers[l][i];
+        const s = track.layers[l][i];
         const dest = layerGains[l];
         if (l === 'drums') {
           if (s.includes('k')) {
@@ -197,17 +215,15 @@ export function createEngine(opts = {}) {
             pump.gain.setTargetAtTime(1, time + PUMP_HOLD, PUMP_RELEASE);
           }
           if (s.includes('s')) synth.snare(ctx, dest, time);
-          if (s.includes('h')) synth.hat(ctx, dest, time, track.id === "relay" && i % 4 === 2);
+          if (s.includes('h')) synth.hat(ctx, dest, time);
           if (s.includes('c')) synth.clap(ctx, dest, time);
           if (s.includes('p')) synth.perc(ctx, dest, time);
         } else if (s === null) {
           return;
         } else if (l === 'bass') {
-          synth.bass(ctx, dest, time, noteToHz(s, -1), (track.id === "relay" ? 1.12 : 1.8) * sd);
+          synth.bass(ctx, dest, time, noteToHz(s, -1), 1.8 * sd);
         } else if (l === 'chords') {
-          synth.chord(ctx, dest, time, s.map((d) => noteToHz(d, 0)), (track.id === "relay" ? 1.65 : 3.8) * sd, !!track.answer);
-        } else if (track.id === "relay") {
-          synth.relay(ctx, dest, time, noteToHz(s, 1), sd);
+          synth.chord(ctx, dest, time, s.map((d) => noteToHz(d, 0)), 3.8 * sd);
         } else {
           synth.pluck(ctx, dest, time, noteToHz(s, 1));
         }
@@ -229,11 +245,7 @@ export function createEngine(opts = {}) {
     });
   }
 
-  let bar = -1;
-  let nextBeat = 0;
   function onStep(i, time) {
-    nextBeat = time + stepDuration(bpm);
-    if (i === 0) bar = (bar + 1) % 4;
     const sd = stepDuration(bpm);
     if (dropPending) {
       dropPending = false;
@@ -241,7 +253,11 @@ export function createEngine(opts = {}) {
       setDropGains(0, time);
     }
     const dropping = dropRemaining > 0;
-    decks.forEach((d) => d.isPlaying && internals.get(d).trigger(i, time, sd, dropping));
+    // Commit selections together on a quarter note. Keep the shared bar position.
+    if (i % 4 === 0) decks.forEach(d => internals.get(d).beginBeat());
+    const swing = leader ? internals.get(leader).swing : 0;
+    const hit = time + swingOffset(i, swing, sd);
+    decks.forEach(d => d.isPlaying && internals.get(d).trigger(i, hit, sd, dropping));
     if (dropping && --dropRemaining === 0) {
       dropUntil = time + sd - DROP_LEAD;
       setDropGains(null, dropUntil);
@@ -264,17 +280,6 @@ export function createEngine(opts = {}) {
   const scheduler = createScheduler({
     ctx,
     getBpm: () => bpm,
-    hitPad(id) {
-      const now = ctx.currentTime;
-      const sd = stepDuration(bpm);
-      // The scheduler looks ahead. Use the nearest still-upcoming grid tick.
-      let at = now;
-      if (scheduler.running && nextBeat > now) {
-        at = nextBeat;
-        while (at - sd >= now) at -= sd;
-      }
-      firePad(ctx, mix, id, at, sd);
-    },
     onStep,
     lookahead: so.lookahead,
     intervalMs: so.intervalMs,
@@ -292,7 +297,7 @@ export function createEngine(opts = {}) {
     }
   }
 
-  const decks = [createDeck('house'), createDeck('breaks')];
+  const decks = [createDeck(DEFAULT_TRACKS.a), createDeck(DEFAULT_TRACKS.b)];
   const [ia, ib] = decks.map((d) => internals.get(d));
   ia.xf.gain.value = crossfadeGains(0.5).a;
   ib.xf.gain.value = crossfadeGains(0.5).b;

@@ -102,6 +102,18 @@ async function run() {
     }
   };
 
+  await check('second deck joins on the next quarter note', async () => {
+    const { ctx, engine } = setup(createEngine, 1, {}, [
+      [0.09, e => e.decks[1].play()],
+    ]);
+    engine.setCrossfade(1);
+    engine.decks[1].setTrack('house');
+    for (const layer of ['drums', 'bass', 'chords', 'lead']) engine.decks[0].setLayerMuted(layer, true);
+    engine.decks[0].play();
+    const buf = await ctx.startRendering();
+    return peak(buf, 0.25, 0.54) < 0.0001 && peak(buf, 0.55, 0.70) > 0.01;
+  });
+
   await check('deck A play renders energy', async () => {
     const { ctx, engine } = setup(createEngine, 2);
     engine.decks[0].play();
@@ -248,7 +260,7 @@ async function run() {
     const e2 = createEngine({ audioContext: engine.ctx, bpm: 133 });
     const bpm = e2.getBpm();
     e2.destroy();
-    const ok = a.trackId === 'house' && b.trackId === 'breaks' && !a.isPlaying && engine.getBpm() === 120 && bpm === 133;
+    const ok = a.trackId === 'house' && b.trackId === 'synthwave' && !a.isPlaying && engine.getBpm() === 120 && bpm === 133;
     const an = engine.analysers;
     return (ok && !!(an.a && an.b && an.master)) || `a=${a.trackId} b=${b.trackId} bpm=${bpm}`;
   });

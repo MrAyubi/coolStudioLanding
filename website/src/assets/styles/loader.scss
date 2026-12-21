@@ -9,6 +9,7 @@
     z-index: 99999;
 
     width: 100%;
+    height: 100vh;
     height: 100dvh;
 
     overflow: hidden;
@@ -41,54 +42,29 @@
 
     &__sequence {
         position: absolute;
-
-        left: 50%;
-        top: 50%;
-
-        // width: min(100vw, 1280px);
-        // height: min(100vh, 720px);
-        width: 100%;
-        height: 100%;
-
-        transform: translate(-50%, -50%);
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
+        inset: 0;
         overflow: hidden;
 
-
+        .torn-paper-top, .torn-paper-bottom {
+            left: 0;
+            pointer-events: none;
+        }
+        .torn-paper-top { top: 0; }
     }
-
-
-    // =====================================================
-    // FRAMES
-    // =====================================================
 
     &__frame {
         position: absolute;
-
-        left: 50%;
-        top: 50%;
-
+        inset: 0;
         width: 100%;
         height: 100%;
-
-        transform: translate(-50%, -50%);
-
-        object-fit: contain;
+        object-fit: cover;
         object-position: center;
-
         display: block;
-
-        opacity: 0;
 
         user-select: none;
         pointer-events: none;
 
         // Important:
-        // The JS changes opacity directly.
         // No transition means rapid frames remain sharp.
         transition: none;
     }
@@ -170,25 +146,27 @@
     // MOBILE
     // =====================================================
 
+    // Extend the current artwork into tall screens without cutting off the words.
+    @media (max-aspect-ratio: 5/4) {
+        &__sequence::before {
+            content: "";
+            position: absolute;
+            inset: -10%;
+            background: var(--artwork, url("../images/loader/01.webp")) center / cover no-repeat;
+            filter: blur(5vmin) brightness(.82);
+        }
+        &__frame {
+            inset: 50% 0 auto;
+            transform: translateY(-50%);
+            height: auto;
+            aspect-ratio: 1.55;
+            mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+        }
+    }
+
     @media (max-width: 768px) {
 
         background-size: 450px 450px;
-
-
-        &__sequence {
-            width: 100vw;
-            height: 100dvh;
-            transform: translate(-50%, -50%) scale(1.5);
-
-        }
-
-
-        &__frame {
-            width: 100%;
-            height: 100%;
-
-            object-fit: contain;
-        }
 
 
         &__logo {

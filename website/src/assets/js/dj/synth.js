@@ -72,8 +72,7 @@ export function snare(ctx, dest, time) {
   cleanup(osc, [osc, g]);
 }
 
-export function hat(ctx, dest, time, open = false) {
-  if (open) return noiseVoice(ctx, dest, time, { type: 'highpass', freq: 4900, q: 1, peak: 0.43, dur: 0.21 });
+export function hat(ctx, dest, time) {
   noiseVoice(ctx, dest, time, { type: 'highpass', freq: 7000, q: 0.7, peak: 0.25, dur: 0.06 });
 }
 
@@ -161,31 +160,26 @@ export function bass(ctx, dest, time, hz, dur) {
 // Supersaw: five detuned saws per note for the wide, bright EDM pad.
 const SUPERSAW_DETUNE = [-14, -7, 0, 7, 14];
 
-export function chord(ctx, dest, time, hzs, dur, stab = false) {
+export function chord(ctx, dest, time, hzs, dur) {
   if (!hzs.length) return;
   const g = ctx.createGain();
-  const voices = stab ? [-4, 4] : SUPERSAW_DETUNE;
-  const peak = (stab ? 0.85 : 0.75) / (hzs.length * voices.length);
-  if (stab) dur *= 0.65;
-  const attack = Math.min(stab ? 0.008 : 0.03, dur / 4);
+  const peak = 0.75 / (hzs.length * SUPERSAW_DETUNE.length);
+  const attack = Math.min(0.03, dur / 4);
   g.gain.setValueAtTime(0.0001, time);
   g.gain.linearRampToValueAtTime(peak, time + attack);
   g.gain.setValueAtTime(peak, time + Math.max(attack, dur - 0.1));
   g.gain.exponentialRampToValueAtTime(0.0001, time + dur + 0.15);
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
-  if (stab) {
-    filter.frequency.setValueAtTime(2400, time);
-    filter.frequency.exponentialRampToValueAtTime(430, time + dur);
-  } else filter.frequency.value = 3600;
+  filter.frequency.value = 3600;
   filter.Q.value = 0.7;
   filter.connect(g);
   g.connect(dest);
   const oscs = [];
   hzs.forEach((hz) => {
-    voices.forEach((detune) => {
+    SUPERSAW_DETUNE.forEach((detune) => {
       const osc = ctx.createOscillator();
-      osc.type = stab && detune < 0 ? 'triangle' : 'sawtooth';
+      osc.type = 'sawtooth';
       osc.frequency.value = hz;
       osc.detune.value = detune;
       osc.connect(filter);
@@ -246,29 +240,4 @@ export function pluck(ctx, dest, time, hz) {
   tri.stop(time + 1.2);
   saw.stop(time + 1.2);
   cleanup(tri, [tri, saw, sawGain, lp, nSrc, bp, nGain, out]);
-}
-
-// A pitched FM syllable with a short, quieter dotted-eighth reply.
-export function relay(ctx, dest, time, hz, step = 60 / 128 / 4) {
-  for (const [delay, level] of [[0, 0.23], [3 * step, 0.055]]) {
-    const t = time + delay;
-    const voice = ctx.createOscillator();
-    const mod = ctx.createOscillator();
-    const depth = ctx.createGain();
-    const gain = env(ctx, t, level, 0.33);
-    voice.frequency.setValueAtTime(hz * 1.46, t);
-    voice.frequency.exponentialRampToValueAtTime(hz, t + 0.046);
-    mod.frequency.value = hz * 2.01;
-    depth.gain.setValueAtTime(hz * 4, t);
-    depth.gain.exponentialRampToValueAtTime(hz * 0.08, t + 0.11);
-    mod.connect(depth);
-    depth.connect(voice.frequency);
-    voice.connect(gain);
-    gain.connect(dest);
-    for (const osc of [voice, mod]) {
-      osc.start(t);
-      osc.stop(t + 0.35);
-    }
-    cleanup(voice, [voice, mod, depth, gain]);
-  }
 }

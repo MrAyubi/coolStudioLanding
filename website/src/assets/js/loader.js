@@ -84,7 +84,7 @@ const FAILSAFE_TIME = 10000;
 // DOM
 // =========================================================
 
-document.addEventListener("DOMContentLoaded", () => {
+function initLoader() {
 
     const loader = document.querySelector("#site-loader");
     const frame = document.querySelector("#loader-frame");
@@ -95,14 +95,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    if (document.documentElement.classList.contains('skip-loader')) {
+        loader.classList.add('is-hidden');
+        return;
+    }
+
     // =====================================================
     // STATE
     // =====================================================
 
     let loaderFinished = false;
-    let sequenceStarted = false;
-
-
     // =====================================================
     // LOCK PAGE SCROLL
     // =====================================================
@@ -118,230 +120,66 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     // =====================================================
-    // PRELOAD ONE IMAGE
-    // =====================================================
+    // Show decoded artwork progressively. A slow frame must never block the rest.
+    const sequence = frame.closest(".site-loader__sequence");
+    const ready = new Map();
+    const frameDuration = SEQUENCE_DURATION / loaderImages.length;
+    let startTime;
+    let lastIndex = -1;
+    let shown = -1;
+    let finished = false;
 
-    function preloadImage(src) {
-
-        return new Promise((resolve) => {
-
-            const image = new Image();
-
-            image.onload = async () => {
-
-                // Decode the image before considering it ready.
-                //
-                // This is important for your rapid sequence.
-                // The file may be downloaded but still need
-                // decoding before it can be displayed smoothly.
-
-                if (image.decode) {
-
-                    try {
-                        await image.decode();
-                    } catch (error) {
-                        // Some browsers can reject decode()
-                        // even though the image itself loaded.
-                        // The image is still usable.
-                    }
-                }
-
-                resolve(image);
-            };
-
-
-            image.onerror = () => {
-
-                console.warn(
-                    "Loader image failed:",
-                    src
-                );
-
-                // Resolve instead of rejecting.
-                //
-                // A single broken frame should never
-                // permanently block the website.
-
-                resolve(null);
-            };
-
-
-            image.src = src;
-        });
+    function finish() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(failsafe);
+        ready.clear();
+        setTimeout(showLogo, FINAL_PAUSE);
     }
 
+    function render(now) {
+        if (finished) return;
+        const elapsed = Math.max(0, now - startTime);
+        if (elapsed >= SEQUENCE_DURATION) return finish();
 
-    // =====================================================
-    // PRELOAD ALL IMAGES
-    // =====================================================
-
-    async function preloadAllImages() {
-
-        const loadedImages = await Promise.all(
-            loaderImages.map(src => preloadImage(src))
-        );
-
-        return loadedImages;
-    }
-
-
-    // =====================================================
-    // WAIT FOR BROWSER PAINT
-    // =====================================================
-
-    function waitForPaint() {
-
-        return new Promise((resolve) => {
-
-            requestAnimationFrame(() => {
-
-                requestAnimationFrame(() => {
-
-                    resolve();
-
-                });
-
-            });
-
-        });
-    }
-
-
-    // =====================================================
-    // PLAY IMAGE SEQUENCE
-    // =====================================================
-
-    async function playSequence(images) {
-
-        if (sequenceStarted) {
-            return;
-        }
-
-        sequenceStarted = true;
-
-
-        // Remove failed images.
-
-        const validImages = images.filter(Boolean);
-
-
-        // If absolutely nothing loaded,
-        // don't trap the user.
-
-        if (validImages.length === 0) {
-
-            console.warn(
-                "No loader images could be loaded."
-            );
-
-            showLogo();
-
-            return;
-        }
-
-
-        await waitForPaint();
-
-
-        // =================================================
-        // TIMING
-        // =================================================
-
-        const frameCount = validImages.length;
-
-        const frameDuration =
-            SEQUENCE_DURATION / frameCount;
-
-
-        // =================================================
-        // FIRST FRAME
-        // =================================================
-
-        frame.src = validImages[0].src;
-
-        frame.style.opacity = "1";
-
-
-        // =================================================
-        // ANIMATION
-        // =================================================
-
-        const startTime = performance.now();
-
-        let lastFrameIndex = 0;
-
-
-        function render(currentTime) {
-
-            const elapsed =
-                currentTime - startTime;
-
-
-            // ---------------------------------------------
-            // SEQUENCE FINISHED
-            // ---------------------------------------------
-
-            if (elapsed >= SEQUENCE_DURATION) {
-
-                // Make absolutely sure the last frame
-                // is visible.
-
-                const lastImage =
-                    validImages[frameCount - 1];
-
-                frame.src = lastImage.src;
-
-
-                // -----------------------------------------
-                // Brief pause before logo
-                // -----------------------------------------
-
-                setTimeout(() => {
-
-                    showLogo();
-
-                }, FINAL_PAUSE);
-
-
-                return;
+        const index = Math.floor(elapsed / frameDuration);
+        if (index !== lastIndex) {
+            lastIndex = index;
+            // Keep the intended order when possible. On slow connections,
+            // cycle through available images rather than leaving a blank frame.
+            let next = index;
+            if (!ready.has(next)) {
+                const available = Array.from(ready.keys());
+                next = available[(available.indexOf(shown) + 1) % available.length];
             }
-
-
-            // ---------------------------------------------
-            // CURRENT FRAME
-            // ---------------------------------------------
-
-            const frameIndex = Math.min(
-                Math.floor(elapsed / frameDuration),
-                frameCount - 1
-            );
-
-
-            // ---------------------------------------------
-            // Only update DOM when frame changes
-            // ---------------------------------------------
-
-            if (frameIndex !== lastFrameIndex) {
-
-                lastFrameIndex = frameIndex;
-
-                const image =
-                    validImages[frameIndex];
-
-
-                if (image) {
-                    frame.src = image.src;
-                }
+            if (next !== shown) {
+                shown = next;
+                frame.src = ready.get(next).src;
+                sequence.style.setProperty("--artwork", `url("${frame.src}")`);
             }
-
-
-            requestAnimationFrame(render);
         }
-
-
         requestAnimationFrame(render);
     }
 
+    const failsafe = setTimeout(finish, FAILSAFE_TIME);
+    loaderImages.forEach((src, index) => {
+        const image = new Image();
+        image.onload = async () => {
+            if (finished) return;
+            try {
+                await image.decode?.();
+            } catch {
+                // A successfully loaded image may still reject an explicit decode.
+            }
+            if (finished) return;
+            ready.set(index, image);
+            if (startTime === undefined) {
+                startTime = performance.now();
+                render(startTime);
+            }
+        };
+        image.src = index === 0 ? frame.src : src;
+    });
 
     // =====================================================
     // SHOW LOGO
@@ -408,49 +246,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }, EXIT_DURATION);
     }
+}
 
-
-    // =====================================================
-    // FAILSAFE
-    // =====================================================
-
-    // If something unexpected happens, never leave
-    // the user stuck on the loader forever.
-
-    const failsafe = setTimeout(() => {
-
-        console.warn(
-            "Loader failsafe triggered."
-        );
-
-        showLogo();
-
-    }, FAILSAFE_TIME);
-
-
-    // =====================================================
-    // START PRELOADING
-    // =====================================================
-
-    preloadAllImages()
-        .then((images) => {
-
-            clearTimeout(failsafe);
-
-            playSequence(images);
-
-        })
-        .catch((error) => {
-
-            console.error(
-                "Loader preload error:",
-                error
-            );
-
-            clearTimeout(failsafe);
-
-            showLogo();
-
-        });
-
-});
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLoader, { once: true });
+} else {
+    initLoader();
+}

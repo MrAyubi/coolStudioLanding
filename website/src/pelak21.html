@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pelak 21 — Very Cool Studio</title>
+    <meta name="description" content="Watch Very Cool Studio’s film with Pelak 21 and try a two-deck DJ mixer in your browser.">
+    <link rel="icon" href="./assets/images/logo/fj-logo.svg">
+    <link rel="stylesheet" href="./assets/styles/pelakProject.scss">
+    <script type="module" src="./assets/js/pelak.js"></script>
+</head>
+<body>
+    <main class="p21 project">
+        <header>
+            <a class="back" href="./index.html#pelak21" aria-label="Back to Pelak 21 on the homepage"><span aria-hidden="true">←</span> Back</a>
+        </header>
+        <article>
+            <div class="story">
+                <h1><img src="./assets/pelak/wordmark.svg" width="812" height="316" alt="Pelak 21"></h1>
+                <p>Pelak 21 is an independent music project dedicated to bringing Iran’s electronic music scene to a wider audience.</p>
+                <p>Each episode invites a different DJ to perform a curated set, offering a glimpse into their musical taste, influences, and sound.</p>
+                <p>A collaboration with Very Cool Creative Studio, Pelak 21 brings together music, visual storytelling, and creative direction to create a platform for discovering and celebrating Iranian electronic music.</p>
+            </div>
+                <div class="p21__screen">
+                    <svg class="p21__inscription" viewBox="0 0 1000 1000" aria-hidden="true">
+                        <defs>
+                            <path id="vinyl-arc" d="M500 80 A420 420 0 0 1 500 920"/>
+                        </defs>
+                        <text transform="rotate(0 500 500)"><textPath href="#vinyl-arc" startOffset="50%" text-anchor="middle" textLength="574" lengthAdjust="spacingAndGlyphs">PELAK 21 × VERY COOL STUDIO</textPath></text>
+                        <text transform="rotate(90 500 500)"><textPath href="#vinyl-arc" startOffset="50%" text-anchor="middle" textLength="574" lengthAdjust="spacingAndGlyphs">PELAK 21 × VERY COOL STUDIO</textPath></text>
+                        <text transform="rotate(180 500 500)"><textPath href="#vinyl-arc" startOffset="50%" text-anchor="middle" textLength="574" lengthAdjust="spacingAndGlyphs">PELAK 21 × VERY COOL STUDIO</textPath></text>
+                        <text transform="rotate(270 500 500)"><textPath href="#vinyl-arc" startOffset="50%" text-anchor="middle" textLength="574" lengthAdjust="spacingAndGlyphs">PELAK 21 × VERY COOL STUDIO</textPath></text>
+                    </svg>
+                    <div class="p21__window">
+                        <video id="p21-film" playsinline muted loop preload="none" controls
+                            aria-label="Pelak 21 × Very Cool Studio, 22-second film"
+                            poster="./assets/pelak/pelak-poster.jpg" src="./assets/pelak/pelak-film.mp4"></video>
+                        <div class="p21__controls" hidden>
+                            <button class="p21__play" type="button" aria-controls="p21-film">Play</button>
+                            <button class="p21__sound" type="button" aria-controls="p21-film" aria-pressed="false">Sound off</button>
+                        </div>
+                    </div>
+                </div>
+        </article>
+        <section class="performances" aria-labelledby="performances-title">
+            <h2 id="performances-title">DJ Performances</h2>
+            <ol class="timeline">
+                <li>
+                    <img src="./assets/pelak/episodes/01-amin.jpg" width="1920" height="1080"
+                        loading="lazy" alt="Amin at the decks with one hand on his headphones">
+                    <div>
+                        <h3><span>Episode 01</span>Amin</h3>
+                        <p>Amin opens the Pelak 21 series with a DJ set in front of the mirrored brick wall.</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+        <section class="mix">
+            <div>
+                <h2>Your turn</h2>
+                <p>Step behind the decks, mix tracks, and create your own sound with our virtual DJ setup.</p>
+            </div>
+            <a class="p21__deck" href="./dj.html"><span aria-hidden="true"></span><span class="p21__deck-label">Start mixing</span></a>
+        </section>
+    </main>
+</body>
+</html>

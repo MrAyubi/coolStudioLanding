@@ -10,6 +10,7 @@ import "./clients.js";
 import "./studioStory.js";
 import "./offerSplit.js";
 import "./loader.js";
+import "./pelak.js";
 import "./rubikScene.js";
 
 import { initStackedServices } from "./stackedServices.js";
@@ -52,6 +53,13 @@ function initAll() {
 
   ScrollTrigger.sort();
   ScrollTrigger.refresh();
+
+  // Pinned scenes above Pelak 21 change its position during setup.
+  if (location.hash === '#pelak21' && document.documentElement.classList.contains('skip-loader')) {
+    requestAnimationFrame(() => {
+      document.querySelector('#pelak21')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+  }
 }
 
 

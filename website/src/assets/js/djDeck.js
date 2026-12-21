@@ -1,18 +1,9 @@
-// DJ deck page: start gate, engine lifecycle, the no-Web-Audio fallback, and
-// the mapping from mixer controls to the engine. Nothing makes sound until the
-// visitor presses start (browsers block audio until a user gesture). The DOM
-// slider plumbing lives in dj/controls.js, the platters, meters and scope in
-// dj/visuals.js; this file exports nothing.
-import { createEngine } from './dj/engine.js';
+import { createEngine, DEFAULT_TRACKS } from './dj/engine.js';
 import { TRACKS } from './dj/tracks.js';
 import { BPM_MIN, BPM_MAX } from './dj/music.js';
 import { bindKnob, bindXY } from './dj/controls.js';
 import { startVisuals } from './dj/visuals.js';
 
-// Keys that shouldn't start the deck (focus navigation, modifiers, and Esc,
-// which browsers don't count as a user gesture).
-const IGNORED_START_KEYS = ['Tab', 'Escape', 'Shift', 'Control', 'Alt', 'Meta'];
-const DEFAULT_TRACKS = { a: 'relay', b: 'breaks' };
 const DEFAULT_BPM = 120;
 // Global shortcuts stay out of the way of focused form controls. Sliders and
 // the XY pad are not excluded: they only own the arrow/paging keys, which the
@@ -22,7 +13,6 @@ const CROSSFADER_INSET = 14; // half the 28px handle in dj.scss: its centre's tr
 const UNSUPPORTED_TEXT = "Your browser can't play this. Try a recent Chrome, Firefox or Safari.";
 
 let engine = null;
-let failed = false; // createEngine threw; the page now shows the fallback
 
 // ── Control mapping ────────────────────────────────────────────────────────
 // Knobs are 0–1. Bipolar ones (filter, EQ) centre at 0.5, the engine's 0.
@@ -132,8 +122,6 @@ function wireShortcuts(toggles) {
   });
 }
 
-// Runs once, right after the engine is created. Listeners added during the
-// start key's own dispatch don't fire for it, so that key never toggles a deck.
 function wireControls(root) {
   const toggles = {};
   root.querySelectorAll('.dj__deck').forEach((section) => {
@@ -141,25 +129,6 @@ function wireControls(root) {
     toggles[key] = wireDeck(section, engine.decks[key === 'b' ? 1 : 0]);
   });
   wireMaster(root);
-  const pads = [...root.querySelectorAll('[data-fx]')];
-  function playPad(pad) {
-    engine.hitPad(Number(pad.dataset.fx));
-    pad.animate?.([{ filter: 'brightness(1.9)', transform: 'translateY(3px)' },
-      { filter: 'brightness(1)', transform: 'none' }], 210);
-  }
-  pads.forEach(pad => {
-    pad.addEventListener('pointerdown', e => {
-      if (e.button === 0) playPad(pad);
-    });
-    pad.addEventListener('click', e => {
-      if (e.detail === 0) playPad(pad);
-    });
-  });
-  document.addEventListener('keydown', e => {
-    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !/^[1-8]$/.test(e.key)) return;
-    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
-    playPad(pads[Number(e.key) - 1]);
-  });
   wireShortcuts(toggles);
 }
 
@@ -191,71 +160,6 @@ function fillTrackSelects(root) {
 function retryResume() {
   if (!engine || document.hidden || engine.ctx.state === 'running') return;
   engine.resume().catch((err) => console.warn('Audio could not start yet:', err));
-}
-
-// On touch the overlay can hide while the finger is still down, and the
-// compatibility click would then land on the mixer control underneath. Swallow
-// that one click; give up 500 ms after the pointer lifts (or 5 s as a fallback)
-// so a later genuine click is never eaten.
-function swallowStartClick() {
-  let timer;
-  const done = () => {
-    clearTimeout(timer);
-    document.removeEventListener('click', onClick, true);
-    document.removeEventListener('pointerup', onUp, true);
-    document.removeEventListener('pointercancel', onUp, true);
-  };
-  const onClick = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    done();
-    retryResume(); // this click may be the gesture iOS needs to unlock audio
-  };
-  const arm = (ms) => {
-    clearTimeout(timer);
-    timer = setTimeout(done, ms);
-  };
-  const onUp = () => arm(500);
-  document.addEventListener('click', onClick, true);
-  document.addEventListener('pointerup', onUp, true);
-  document.addEventListener('pointercancel', onUp, true);
-  arm(5000);
-}
-
-async function start(root, fromPointer = false) {
-  if (failed) return;
-  if (engine) {
-    retryResume(); // second trigger: never a second engine
-    return;
-  }
-  try {
-    engine = createEngine({ bpm: 128 });
-  } catch (err) {
-    failed = true;
-    console.error('DJ engine could not be created:', err);
-    showUnsupported();
-    return;
-  }
-  if (fromPointer) swallowStartClick();
-  // Interruptions (iOS calls, other audio) can stop the context while the page
-  // stays visible; try to get it running again.
-  engine.ctx.onstatechange = retryResume;
-  if (process.env.NODE_ENV !== 'production') {
-    window.__djEngine = engine; // dev aid for debugging; later code doesn't import from here
-    console.info('[dj] engine created');
-  }
-  wireControls(root);
-  startVisuals(engine, root); // its loop starts once the mixer is shown
-
-  try {
-    await engine.resume();
-  } catch (err) {
-    console.warn('Audio could not start yet; retrying on the next tap or key press:', err);
-  }
-
-  root.querySelector('.dj__start').hidden = true;
-  root.querySelector('.dj__mixer').hidden = false;
-  root.querySelector('.dj__title')?.focus();
 }
 
 // The overlay itself is shown by CSS (touch phone held upright). "Continue
@@ -295,19 +199,26 @@ function initDeck() {
 
   fillTrackSelects(root);
 
-  const startButton = root.querySelector('.dj__start');
-  const onPointer = (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    start(root, true);
-  };
-  startButton.addEventListener('pointerdown', onPointer);
-  startButton.addEventListener('click', () => start(root));
-  document.addEventListener('keydown', (e) => {
-    if (!engine && !failed && !IGNORED_START_KEYS.includes(e.key)) start(root);
-  });
+  try {
+    engine = createEngine();
+  } catch (err) {
+    console.error('DJ engine could not be created:', err);
+    showUnsupported();
+    return;
+  }
+  // Interruptions (iOS calls, other audio) can stop the context while the page
+  // stays visible; try to get it running again.
+  engine.ctx.onstatechange = retryResume;
+  if (process.env.NODE_ENV !== 'production') {
+    window.__djEngine = engine; // dev aid for debugging; later code doesn't import from here
+    console.info('[dj] engine created');
+  }
+  wireControls(root);
+  startVisuals(engine, root);
 
+  // Unlock audio before the first gesture reaches its mixer control.
   ['pointerdown', 'keydown', 'click', 'touchend'].forEach((type) => {
-    document.addEventListener(type, retryResume, { passive: true });
+    document.addEventListener(type, retryResume, { passive: true, capture: true });
   });
 
   // Serialise hide/show: each transition waits for the previous one and reads

@@ -1,0 +1,196 @@
+@font-face {
+    font-family: PelakDrive;
+    src: url("../pelak/Pelak21Drive.woff2") format("woff2");
+    font-display: swap;
+}
+
+.p21 {
+    $cream: #f5ead2;
+    $blue: #0036a5;
+    $ink: #181815;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: $cream;
+    color: $ink;
+    font: 14px/1.2 PelakDrive,Arial,sans-serif;
+
+    > .torn-paper-top, > .torn-paper-bottom {left:0; pointer-events:none; z-index:3;}
+    > .torn-paper-top {top:0;}
+    &::after {
+        content:"";
+        position:absolute;
+        inset:0;
+        background:url("../pelak/grain.svg");
+        opacity:.085;
+        mix-blend-mode:hard-light;
+        pointer-events:none;
+    }
+    &__inner {
+        display:grid;
+        grid-template-columns:38% 62%;
+    }
+    &__screen {
+        position:relative;
+        display:grid;
+        place-items:center;
+        padding:max(64px,7vw) 0;
+        overflow:visible;
+        &::before, .p21__inscription {
+            position:absolute;
+            width:64%;
+            aspect-ratio:1;
+            right:4%;
+            animation:p21-spin 32s linear infinite paused;
+        }
+        &::before {
+            content:"";
+            border:3px solid $ink;
+            border-radius:50%;
+            background:repeating-radial-gradient(circle,transparent 0 3px,rgba($cream,.18) 3px 4px),
+                conic-gradient(from 25deg,#101010,#363636 9%,#101010 18% 55%,#363636 61%,#101010 70%);
+            box-shadow:0 0 0 2px $cream,0 0 0 5px $ink;
+            outline:4px dotted $cream;
+            outline-offset:-12px;
+        }
+        .p21__inscription {
+            pointer-events:none;
+            fill:$cream;
+            font:31px PelakDrive,Arial,sans-serif;
+            letter-spacing:1px;
+        }
+    }
+    &__screen.is-playing.has-sound::before, &__screen.is-playing.has-sound .p21__inscription {animation-play-state:running;}
+    &__window {
+        position:relative;
+        width:74%;
+        right:13%;
+        // Match the bowed edges already baked into the film.
+        $frame: url("../pelak/film-frame.svg") center / 100% 100% no-repeat;
+        &::before, &::after, video {
+            -webkit-mask: $frame;
+            mask: $frame;
+        }
+        &::before, &::after {
+            content:"";
+            position:absolute;
+            inset:-2px;
+            background:$cream;
+        }
+        &::after {inset:0; background:#101010;}
+        video {
+            position:relative;
+            z-index:1;
+            display:block;
+            width:100%;
+            aspect-ratio:1280 / 958;
+            padding:clamp(4px,.48vw,9px);
+            object-fit:cover;
+            background:#101010;
+            -webkit-mask-origin:content-box;
+            mask-origin:content-box;
+        }
+        video[controls] {mask:none; border-radius:8px;}
+    }
+    &__controls button, &__deck {
+        clip-path:polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+    }
+    &__controls {
+        z-index:2;
+        position:absolute;
+        left:0;
+        right:0;
+        bottom:8%;
+        display:flex;
+        justify-content:center;
+        gap:8px;
+        &[hidden] {display:none;}
+        button {
+            height:42px;
+            --slant:calc(42px * .233154);
+            padding:0;
+            font:clamp(10px,1vw,14px) PelakDrive,Arial,sans-serif;
+            text-transform:uppercase;
+            cursor:pointer;
+            border:0;
+            background:$cream;
+            color:$ink;
+            box-shadow:0 3px $ink;
+            &[aria-pressed=true], &:hover, &:focus-visible {background:$blue; color:$cream;}
+        }
+    }
+    &__play {width:7.5em;}
+    &__sound {width:11.5em;}
+    &__cover {
+        padding:clamp(68px,6vw,112px) 4vw;
+        display:flex;
+        flex-direction:column;
+        align-items:flex-start;
+        justify-content:center;
+        h2 {width:92%; margin:0;}
+        img {display:block; width:100%; height:auto;}
+        &::after {
+            content:"";
+            height:12px;
+            width:100%;
+            margin-top:clamp(28px,3vw,56px);
+            background:linear-gradient(115deg,$blue 75%,transparent 75%),repeating-linear-gradient(115deg,$blue 0 12px,transparent 12px 17px);
+        }
+    }
+    p {letter-spacing:.8px;}
+    &__intro {
+        margin:clamp(20px,2.4vw,48px) 0;
+        font:clamp(14px,1.12vw,20px)/1.65 PelakDrive,Arial,sans-serif;
+        max-width:38ch;
+        text-wrap:pretty;
+    }
+    @keyframes p21-flash {
+        0%, 100% {background-color:$ink;}
+        50% {background-color:$blue;}
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        #pelak21 &__deck:not(:hover):not(:focus-visible) {
+            animation:p21-flash 500ms steps(1, end) infinite;
+        }
+    }
+    &__deck {
+        display:inline-flex;
+        align-items:center;
+        gap:14px;
+        // Use half the horizontal offset of the stripes below.
+        --slant: calc((1.2em + 32px) * .233154);
+        padding:16px calc(21px + var(--slant));
+        background:$ink;
+        color:$cream;
+        font:clamp(15px,1.55vw,28px) PelakDrive,Arial,sans-serif;
+        text-transform:uppercase;
+        justify-content:center;
+        line-height:1.2;
+        [aria-hidden] {width:.8em; height:.85em; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%);}
+        .p21__deck-label {transform:translateY(.16em);}
+        &:hover, &:focus-visible {animation:none; background:$blue;}
+    }
+    @media(max-width:740px) {
+        &__inner {grid-template-columns:100%; padding:64px 0 78px;}
+        &__cover {
+            display:contents;
+            h2 {width:min(56vw,270px); margin-left:7vw;}
+            &::after {width:86%; margin-left:7vw;}
+        }
+        &__intro {max-width:48ch; margin:0 7vw 20px;}
+        &__inner .p21__deck {justify-self:start; margin-left:7vw;}
+        &__inner .p21__screen {grid-row:2; padding:14vw 0;}
+        &__screen::before, &__screen .p21__inscription {width:66%; top:50%; translate:0 -50%;}
+        &__screen::before {outline-offset:-6px; outline-width:2px;}
+        &__screen .p21__inscription {scale:1.04;}
+        &__window {width:80%; right:4%;}
+    }
+}
+
+
+@keyframes p21-spin {
+    to {rotate:1turn;}
+}
+@media (prefers-reduced-motion: reduce) {
+    .p21__screen::before, .p21__screen .p21__inscription {animation:none;}
+}

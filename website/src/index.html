@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Very Cool Studio</title>
     <meta name="description" content="Developer of Creative and Intractive Website">
+    <script>
+        // Decide before first paint so returning visitors never see a loader frame.
+        if (document.referrer.startsWith(location.origin + '/') ||
+            performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+            document.documentElement.classList.add('skip-loader');
+        }
+    </script>
+    <style>.skip-loader #site-loader {display:none}</style>
     <script type="module" src="assets/js/config.js"></script>
     <meta name="keywords" content="Ayubi, MohammadReza Ayubi, creative design, web development">
     <meta name="author" content="MohammadReza Ayubi">
@@ -17,7 +25,9 @@
         <section class="site-loader" id="site-loader">
 
             <div class="site-loader__sequence">
-                <img class="site-loader__frame" id="loader-frame" alt="">
+                <img class="site-loader__frame" id="loader-frame" src="./assets/images/loader/01.webp" fetchpriority="high" alt="">
+                <img src="./assets/images/background/tornPaperDown-1.png" alt="" class="torn-paper-top">
+                <img src="./assets/images/background/tornPaperUp-1.png" alt="" class="torn-paper-bottom">
             </div>
 
             <div class="site-loader__logo" id="loader-logo">
@@ -131,6 +141,39 @@
 
             </div>
         </div>
+
+        <section class="p21" id="pelak21" aria-label="Pelak 21 × Very Cool Studio">
+            <img class="torn-paper-top" src="./assets/images/background/tornPaperDown-1.png" alt="">
+            <img class="torn-paper-bottom" src="./assets/images/background/tornPaperUp-1.png" alt="">
+            <div class="p21__inner">
+                <div class="p21__cover">
+                    <h2><img src="./assets/pelak/wordmark.svg" width="812" height="316" alt="Pelak 21"></h2>
+                    <p class="p21__intro">Pelak 21 is an independent music project dedicated to bringing Iran’s electronic music scene to a wider audience.<br>Each episode invites a different DJ to perform a curated set, offering a glimpse into their musical taste, influences, and sound.</p>
+                    <a class="p21__deck" href="./pelak21.html" aria-label="Read more about Pelak 21"><span class="p21__deck-label">Read More</span></a>
+                </div>
+                <div class="p21__screen">
+                    <svg class="p21__inscription" viewBox="0 0 1000 1000" aria-hidden="true">
+                        <defs>
+                            <path id="vinyl-arc" d="M500 80 A420 420 0 0 1 500 920"/>
+                        </defs>
+                        <text transform="rotate(0 500 500)"><textPath href="#vinyl-arc" startOffset="50%" text-anchor="middle" textLength="574" lengthAdjust="spacingAndGlyphs">PELAK 21 × VERY COOL STUDIO</textPath></text>
+                        <text transform="rotate(90 500 500)"><textPath href="#vinyl-arc" startOffset="50%" text-anchor="middle" textLength="574" lengthAdjust="spacingAndGlyphs">PELAK 21 × VERY COOL STUDIO</textPath></text>
+                        <text transform="rotate(180 500 500)"><textPath href="#vinyl-arc" startOffset="50%" text-anchor="middle" textLength="574" lengthAdjust="spacingAndGlyphs">PELAK 21 × VERY COOL STUDIO</textPath></text>
+                        <text transform="rotate(270 500 500)"><textPath href="#vinyl-arc" startOffset="50%" text-anchor="middle" textLength="574" lengthAdjust="spacingAndGlyphs">PELAK 21 × VERY COOL STUDIO</textPath></text>
+                    </svg>
+                    <div class="p21__window">
+                        <video id="p21-film" playsinline muted loop preload="none" controls
+                            aria-label="Pelak 21 × Very Cool Studio, 22-second film"
+                            poster="./assets/pelak/pelak-poster.jpg" src="./assets/pelak/pelak-film.mp4"></video>
+                        <div class="p21__controls" hidden>
+                            <button class="p21__play" type="button" aria-controls="p21-film">Play</button>
+                            <button class="p21__sound" type="button" aria-controls="p21-film" aria-pressed="false">Sound off</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <div class="case-studies__title">
             <h1>What we do </h1>
         </div>
@@ -678,6 +721,7 @@
             </div>
             <p class="rubik-scene__caption">It's cool and it works</p>
         </section>
+
         <!-- <section class="black-box">
         <div class="black-box__wrapper">
             <div class="cursor-light"></div>
