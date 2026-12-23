@@ -24,47 +24,40 @@ import loader_23 from "url:../images/loader/23.webp";
 import loader_24 from "url:../images/loader/24.webp";
 import loader_25 from "url:../images/loader/25.webp";
 import loader_26 from "url:../images/loader/26.webp";
-import loader_27 from "url:../images/loader/27.webp";
-import loader_28 from "url:../images/loader/28.webp";
-import loader_29 from "url:../images/loader/29.webp";
-import loader_30 from "url:../images/loader/30.webp";
 
 
 // =========================================================
 // ALL LOADER IMAGES
 // =========================================================
 
+// Alternate artwork and titles, keeping the Agony shot and its edit together.
 const loaderImages = [
     loader_01,
-    loader_02,
+    loader_17,
+    loader_11,
+    loader_15,
     loader_03,
-    loader_04,
-    loader_05,
+    loader_19,
+    loader_02,
+    loader_20,
+    loader_13,
+    loader_23,
     loader_06,
+    loader_21,
     loader_07,
     loader_08,
-    loader_09,
-    loader_10,
-    loader_11,
-    loader_12,
-    loader_13,
-    loader_14,
-    loader_15,
     loader_16,
-    loader_17,
-    loader_18,
-    loader_19,
-    loader_20,
-    loader_21,
-    loader_22,
-    loader_23,
-    loader_24,
+    loader_12,
     loader_25,
+    loader_04,
+    loader_18,
+    loader_09,
+    loader_24,
+    loader_14,
     loader_26,
-    loader_27,
-    loader_28,
-    loader_29,
-    loader_30
+    loader_10,
+    loader_22,
+    loader_05
 ];
 
 
@@ -72,7 +65,7 @@ const loaderImages = [
 // CONFIGURATION
 // =========================================================
 
-const SEQUENCE_DURATION = 4000;
+const SEQUENCE_DURATION = 3500;
 const FINAL_PAUSE = 0;
 const LOGO_DURATION = 1500;
 const EXIT_DURATION = 900;
