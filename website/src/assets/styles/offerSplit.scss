@@ -4,7 +4,7 @@
     position: relative;
     display: flex;
     width: 100%;
-    height: clamp(320px, 48vh, 520px);
+    height: clamp(320px, 48vh, desktop-size(520px));
     overflow: hidden;
     justify-content: space-around;
     // Panels reach the frame edges, so there's no non-clickable strip inside the frame.
@@ -57,7 +57,7 @@
         width: 100%;
         top: 50%;
         left: 0%;
-        font-size: clamp(1.1rem, 2vw, 1.6rem);
+        font-size: clamp(1.1rem, 2vw, desktop-size(25.6px, 1.6rem));
         font-weight: 600;
         letter-spacing: 0.02em;
         text-transform: uppercase;
@@ -88,12 +88,12 @@
     }
 
     &__title {
-        font-size: clamp(1.5rem, 2.4vw, 2.4rem);
+        font-size: clamp(1.5rem, 2.4vw, desktop-size(38.4px, 2.4rem));
         margin-bottom: 0.75rem;
     }
 
     &__text {
-        font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+        font-size: clamp(0.95rem, 1.1vw, desktop-size(16.8px, 1.05rem));
         line-height: 1.6;
         opacity: 0.85;
     }

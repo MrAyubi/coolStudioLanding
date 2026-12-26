@@ -7,7 +7,7 @@
   position: relative;
   width: 100%;
 
-  margin: 3rem 0;
+  margin: 3rem auto;
   padding: 2rem 3rem;
 
 
@@ -16,7 +16,7 @@
      ========================================================= */
 
   >h1 {
-    font-size: fluid(32px, 64px);
+    font-size: desktop-size(64px, fluid(32px, 64px));
     margin: 2rem 0;
   }
 
@@ -110,7 +110,7 @@
     .service-card__title {
       margin: 0;
 
-      font-size: fluid(16px, 24px);
+      font-size: desktop-size(24px, fluid(16px, 24px));
 
       text-shadow: 2px 2px #282828;
 
@@ -197,7 +197,7 @@
 
       overflow: hidden;
 
-      font-size: 1.125rem;
+      font-size: desktop-size(18px, 1.125rem);
       line-height: 1.7;
 
       transition:
@@ -227,7 +227,7 @@
 
       margin: 0;
 
-      font-size: fluid(32px, 80px);
+      font-size: desktop-size(80px, fluid(32px, 80px));
       font-weight: 600;
 
       text-shadow: 3px 3px #282828;

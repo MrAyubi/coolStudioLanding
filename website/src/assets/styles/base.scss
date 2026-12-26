@@ -19,6 +19,14 @@ $bp-phone: 480px;
     @return clamp(#{$min}, #{$base} + #{$slope * 100vw}, #{$max});
 }
 
+// Grow desktop dimensions in proportion to a 1600 × 900 layout.
+// The shorter axis limits growth on ultrawide and portrait displays.
+@function desktop-size($size, $floor: $size) {
+    $width: math.div($size, 1600px) * 100vw;
+    $height: math.div($size, 900px) * 100vh;
+    @return max(#{$floor}, min(#{$width}, #{$height}));
+}
+
 @font-face {
     font-family: "streetOfRage";
     src: url("../fonts/streets-of-rage-2-3-cyr.woff2") format("woff2");
@@ -224,7 +232,7 @@ li {
 
 /*--------------predefined classes-------------*/
 .content-container {
-    max-width: 1400px;
+    max-width: desktop-size(1400px);
     margin: 0 auto;
     width: 100%;
     padding: 0 1rem;

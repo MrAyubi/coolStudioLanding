@@ -238,7 +238,7 @@
      .hero-logo {
          border-radius: 50%;
          position: absolute;
-         width: 300px;
+         width: desktop-size(300px);
          left: 85%;
          transform: translateX(-50%);
          top: 20%;
@@ -277,7 +277,7 @@
 
 
          h1 {
-             font-size: 64px;
+             font-size: desktop-size(64px);
          }
 
          &__changer {
@@ -285,7 +285,7 @@
              display: grid;
              place-items: start;
              overflow: hidden;
-             width: 31rem;
+             width: desktop-size(496px, 31rem);
 
 
 
@@ -424,7 +424,7 @@
          display: flex;
          align-items: center;
          justify-content: left;
-         font-size: fluid(64px, 96px); // however big you want the opening "ART" to read
+         font-size: desktop-size(96px, fluid(64px, 96px)); // however big you want the opening "ART" to read
          font-weight: 700;
          visibility: hidden; // measurable, but never painted or interactive
          pointer-events: none;
@@ -435,7 +435,7 @@
          visibility: visible;
          align-self: center;
          margin-left: 0.6em;
-         font-size: fluid(14px, 22px);
+         font-size: desktop-size(22px, fluid(14px, 22px));
          font-weight: 400;
          letter-spacing: 0.15em;
          text-transform: uppercase;
@@ -462,7 +462,7 @@
      &__word {
          display: flex;
          justify-content: left;
-         font-size: fluid(64px, 96px); // final "strategy" size, same as the ghost above
+         font-size: desktop-size(96px, fluid(64px, 96px)); // final "strategy" size, same as the ghost above
          font-weight: 700;
 
      }
@@ -485,7 +485,7 @@
          position: relative;
          margin-top: 1.5rem;
          text-align: left;
-         font-size: fluid(16px, 32px);
+         font-size: desktop-size(32px, fluid(16px, 32px));
 
      }
 
