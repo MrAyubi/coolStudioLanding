@@ -10,6 +10,7 @@ import "./clients.js";
 import "./studioStory.js";
 import "./offerSplit.js";
 import "./loader.js";
+import "./winter.js";
 import "./pelak.js";
 import "./rubikScene.js";
 

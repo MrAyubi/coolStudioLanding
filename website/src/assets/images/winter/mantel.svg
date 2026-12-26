@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 210" stroke="#262327" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <g id="sock">
+   <path fill="none" stroke="#f9d99b" stroke-width="5" d="M1 22Q-8-7 1-3Q9-2 5 23"/>
+   <path fill="currentColor" d="M-19 25H24L25 84Q26 102 9 107L-33 119C-62 126-75 88-51 81L-19 71Z"/>
+   <path fill="#fff5df" d="M-37 77Q-26 93-26 117L-36 120C-60 125-74 89-51 81ZM25 78Q2 79 1 109L13 106Q29 100 25 78Z"/>
+   <path fill="none" stroke="#262327" stroke-width="2" stroke-dasharray="3 5" d="M-32 78Q-20 99-21 112M-4 107Q-3 78 22 73"/>
+   <path fill="#fff5df" d="M-25 16Q-24 10-13 13Q-7 9 3 12Q12 8 19 12Q31 10 30 20Q34 32 25 34Q18 38 12 35Q0 39-8 35Q-18 39-25 34Q-31 31-25 16Z"/>
+   <path stroke="#aac7c9" stroke-width="3" d="M-19 27Q-14 31-10 29M8 29l6-1"/>
+  </g>
+  <g id="knit" stroke="#fff4d8" fill="none" stroke-width="4"><path d="M2 42v25M-9 48l22 13M-9 61l22-13M-14 41h1m17 0h1m14 26h1m-34 0h1" /></g>
+  <path id="stripe" stroke="#ffe2a6" fill="none" stroke-width="6" d="M-15 44 2 52 20 44M-15 58 2 66 20 58"/>
+  <g id="star">
+   <path fill="#ffbe36" d="M0-24 7-8 25-6 12 6 16 24 0 15-16 24-12 6-25-6-7-8Z"/>
+   <path fill="none" stroke="#fff4d8" stroke-width="3" d="M0-14-4-4-13-3"/>
+  </g>
+  <g id="ball">
+   <path stroke="#f6dfb4" d="M0 0V46"/>
+   <path fill="#dfa040" d="M-8 49V38H8V49Z"/>
+   <circle fill="currentColor" cy="69" r="25"/>
+   <path fill="none" stroke="#ffedc8" stroke-width="5" d="M-20 69Q0 78 20 69M-14 60l5-4"/>
+   <path stroke="#faac35" stroke-width="4" d="M-13 81Q0 85 13 81"/>
+  </g>
+  <g id="light">
+   <path stroke="#e9c890" stroke-width="3" d="M0 0V12"/>
+   <path fill="currentColor" stroke-width="2" d="M-5 10Q-12 29 0 32Q12 29 5 10Z"/>
+   <path stroke="#fff3d4" stroke-width="2" d="M-3 17v4"/>
+  </g>
+  <path id="rope" d="M-10 5Q720 131 1450 5"/>
+ </defs>
+ <g fill="none">
+  <use xlink:href="#rope" stroke-width="10"/>
+  <use xlink:href="#rope" stroke="#b37c48" stroke-width="6"/>
+  <use xlink:href="#rope" stroke="#ffe1a6" stroke-dasharray="6 7"/>
+ </g>
+ <g color="#ffbd36">
+  <use xlink:href="#light" transform="translate(52 15) rotate(9)"/>
+  <use xlink:href="#light" transform="translate(251 42) rotate(-8)"/>
+  <use xlink:href="#light" transform="translate(517 63)"/>
+  <use xlink:href="#light" transform="translate(921 63) rotate(8)"/>
+  <use xlink:href="#light" transform="translate(1181 43)"/>
+  <use xlink:href="#light" transform="translate(1388 15) rotate(-9)"/>
+ </g>
+ <g color="#e44832">
+  <use xlink:href="#light" x="389" y="55"/>
+  <use xlink:href="#light" x="1051" y="55"/>
+  <use xlink:href="#light" x="655" y="67"/>
+  <use xlink:href="#light" x="785" y="67"/>
+ </g>
+ <use xlink:href="#ball" transform="translate(113 24) scale(.73)" color="#368577"/>
+ <use xlink:href="#ball" transform="translate(1327 24) scale(.73)" color="#368577"/>
+ <use xlink:href="#ball" x="585" y="66" color="#e3432e"/>
+ <use xlink:href="#ball" x="855" y="66" color="#318779"/>
+ <path stroke="#f6dfb4" d="M325 50v41m790-41v41"/>
+ <use xlink:href="#star" x="325" y="113"/>
+ <use xlink:href="#star" x="1115" y="113"/>
+ <g transform="translate(190 35) rotate(9)">
+  <use xlink:href="#sock" color="#da392f"/><use xlink:href="#stripe"/>
+ </g>
+ <g transform="translate(455 60) rotate(-10)">
+  <use xlink:href="#sock" color="#287a69"/><use xlink:href="#knit"/>
+ </g>
+ <g transform="translate(720 68) rotate(6)">
+  <use xlink:href="#sock" color="#df392e"/><use xlink:href="#star" transform="translate(2 55) scale(.64)"/>
+ </g>
+ <g transform="translate(985 60) rotate(10) scale(-1 1)">
+  <use xlink:href="#sock" color="#287a69"/><use xlink:href="#stripe"/>
+ </g>
+ <g transform="translate(1250 35) rotate(-9) scale(-1 1)">
+  <use xlink:href="#sock" color="#da392f"/><use xlink:href="#knit"/>
+ </g>
+</svg>

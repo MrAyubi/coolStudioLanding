@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 180" stroke="#262327" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <g id="deer">
+   <path fill="#fff3cd" d="M37 78Q8 80 7 59Q37 61 43 73Z"/>
+   <g fill="#a75832">
+    <g>
+     <animateTransform attributeName="transform" type="rotate" values="-12 44 92;21 44 92;-12 44 92" dur=".84s" repeatCount="indefinite"/>
+     <path d="M50 85 39 115 10 126 7 119 27 106 31 85Z"/>
+     <path fill="#292628" d="m8 118 7 9-12 5Z"/>
+    </g>
+    <g>
+     <animateTransform attributeName="transform" type="rotate" values="15 95 92;-14 95 92;15 95 92" dur=".84s" repeatCount="indefinite"/>
+     <path d="M92 88 117 117 144 116 144 109 124 105 109 83Z"/>
+     <path fill="#292628" d="m141 107 1 11 10-1Z"/>
+    </g>
+   </g>
+   <path fill="#bd7140" d="M31 105Q17 64 58 68L90 71Q104 71 116 43L142 50Q132 99 100 104L55 103Z"/>
+   <path fill="#ffebc5" stroke="none" d="M134 56Q125 110 67 100Q99 98 111 82Z"/>
+   <g fill="#bd7140">
+    <g>
+     <animateTransform attributeName="transform" type="rotate" values="20 52 89;-14 52 89;20 52 89" dur=".84s" repeatCount="indefinite"/>
+     <path d="M43 86 31 110 9 107 7 114 37 124 60 97"/>
+     <path fill="#292628" d="m10 106-2 11-7-7Z"/>
+    </g>
+    <g>
+     <animateTransform attributeName="transform" type="rotate" values="-20 96 92;19 96 92;-20 96 92" dur=".84s" repeatCount="indefinite"/>
+     <path d="M88 94 118 96 137 81 143 87 126 109 95 108"/>
+     <path fill="#292628" d="m135 82 9 7 4-12Z"/>
+    </g>
+   </g>
+   <path fill="#d83930" d="m104 59 30 14-5 10-32-16Z"/>
+   <circle fill="#ffc24a" cx="127" cy="85" r="6"/>
+   <path fill="none" stroke="#fdd792" stroke-width="5" d="M126 41Q99 12 103 4M109 20 94 15M118 28 120 12M134 38Q152 22 143 4M145 20 159 10"/>
+   <path fill="#bd7140" d="M119 52Q91 47 93 31L118 37Q143 21 153 46L177 45Q184 73 145 68Q126 67 119 52Z"/>
+   <path fill="#ffebc5" stroke="none" d="M143 55Q145 66 158 66Q176 66 175 51Z"/>
+   <circle fill="#272528" cx="142" cy="44" r="2.5"/><circle fill="#ed3b2b" cx="177" cy="45" r="8"/>
+   <path stroke="#fff4dd" stroke-width="3" d="m174 42 1-1M55 77h1m8 5h1m5-5h1"/>
+  </g>
+ </defs>
+ <g fill="none" stroke="#f1b83d" stroke-width="3">
+  <path d="M173 85Q266 136 355 86Q468 114 559 70"/>
+  <path d="M173 86Q267 154 355 86Q462 136 559 70"/>
+ </g>
+ <use xlink:href="#deer" x="231" y="12"/>
+ <use xlink:href="#deer" x="444" y="0"/>
+ <path fill="#2c8877" d="M43 110Q9 75 58 54L50 35 79 42 85 31 93 51 77 57Q106 68 101 112Z"/>
+ <path stroke="#f6bd39" d="m56 53 24 3"/>
+ <path fill="#df382b" d="M80 111Q75 67 122 60Q152 63 159 106Z"/>
+ <path fill="#f3ac7f" d="M99 50Q108 25 139 39L148 52Q163 60 147 66L128 83 99 76Z"/>
+ <path fill="#fff8e4" d="M99 44Q109 45 110 58Q122 77 136 57Q152 66 163 62Q160 75 147 76Q146 97 120 88Q93 78 99 44"/>
+ <circle cx="133" cy="50" r="2"/>
+ <path fill="#e1392e" d="M92 44Q109-8 68 31Q92-12 123 15L144 39Z"/>
+ <path fill="#fff9e7" d="M94 41Q115 28 144 32Q153 38 145 45Q125 41 99 53Q89 53 94 41"/>
+ <circle fill="#fff9e7" cx="68" cy="32" r="10"/>
+ <path fill="#df382b" d="M97 80Q98 111 161 97L158 82 123 86"/>
+ <path fill="#368573" d="M159 82Q173 65 176 78Q192 80 179 92L160 96Z"/>
+ <path fill="#fff9e7" d="M151 81 163 78 167 98 154 100Z"/>
+ <path fill="none" stroke="#ffbf3b" stroke-width="6" d="M82 134 72 153M162 133 153 153M39 154H196Q225 152 225 133Q224 121 213 128"/>
+ <path fill="#d9362a" d="M24 80Q74 73 84 105H181L192 84Q219 85 203 116Q193 146 84 141Q53 139 49 112Q45 89 24 80Z"/>
+ <path fill="#ffa62b" d="M24 76Q64 72 85 102H179Q187 72 207 82Q216 88 204 93Q192 90 186 112H79Q62 82 24 87Z"/>
+ <path fill="#ffe18b" stroke="none" d="m118 114 5 7 10 1-8 6 2 9-9-5-8 5 2-9-8-6 10-1Z"/>
+ <path stroke="#fff3cd" stroke-width="3" d="M2 96h18m-9-9v18m18 18h10m-5-5v10m186-81h14m-7-7v14m180-18h12m-6-6v12m23 94h12m-6-6v12"/>
+</svg>

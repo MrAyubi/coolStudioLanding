@@ -1,0 +1,238 @@
+.snowfall {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 500;
+    font-size: clamp(1px, min(.0625vw, .112vh), 2.5px);
+
+    span {
+        position: absolute;
+        top: -25em;
+        aspect-ratio: 1;
+        background: #fff8e4;
+        border-radius: 48% 60% 51% 42%;
+        animation: snowfall linear infinite;
+    }
+
+    .crystal {
+        background: url('../images/winter/flake.svg') center / contain no-repeat;
+    }
+}
+
+@keyframes snowfall {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(var(--sway), calc(25vh + 8em)) rotate(80deg); }
+    50% { transform: translate(0, calc(50vh + 16em)) rotate(145deg); }
+    75% { transform: translate(var(--sway), calc(75vh + 24em)) rotate(240deg); }
+    100% { transform: translate(0, calc(100vh + 32em)) rotate(320deg); }
+}
+
+.hero-logo img { display: block; width: 100%; }
+.snow-title { position: relative; }
+
+.hero-logo::before,
+.hero-text::before,
+.snow-title::before,
+:is(#affogato, #jellyMoon) .case-studies__card--video-wrapper::before,
+.tv-frame::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 3;
+    background: url('../images/winter/drift.svg') center / 100% 100% no-repeat;
+    aspect-ratio: 240 / 46;
+}
+
+.hero-logo::before {
+    background-image: url('../images/winter/crown.svg');
+    aspect-ratio: 174 / 68;
+    width: 60%;
+    left: 15%;
+    top: -10%;
+}
+
+.hero-logo::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 4;
+    width: 33%;
+    aspect-ratio: 108 / 86;
+    background: url('../images/winter/holly.svg') center / contain no-repeat;
+    right: 9%;
+    top: -10%;
+    transform: rotate(18deg);
+}
+
+.hero-text::before { width: 31%; left: -1%; top: 1%; }
+.snow-title::before { width: 2.75em; top: -.26em; left: -.05em; transform: scaleX(-1); }
+// The torn paper border starts about 4% below the top of each square.
+#affogato, #jellyMoon {
+    .case-studies__card--video-wrapper::before {
+        width: 39%;
+        left: 2%;
+        top: 0;
+    }
+}
+
+#jellyMoon .case-studies__card--video-wrapper::before {
+    left: auto;
+    right: 2%;
+    transform: scaleX(-1);
+}
+
+.tv-frame::before {
+    width: 19%;
+    top: 10%;
+    right: 17%;
+    transform: translateY(-62%);
+
+    @media (max-width: 480px) {
+        width: 26%;
+        top: 4%;
+        right: 9%;
+    }
+}
+
+.footer {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        inset: auto 0 0;
+        height: 12vh;
+        background: url('../images/winter/ground.svg') repeat-x bottom center / auto 100%;
+    }
+
+    @media (max-width: 600px) {
+        .footer__content { padding-bottom: max(30px, 16vh); }
+    }
+}
+
+.sleigh {
+    position: fixed;
+    pointer-events: none;
+    z-index: 499;
+    width: min(55vw, 58vh);
+    top: 9%;
+    left: 0;
+    filter: drop-shadow(0 2px 1px #18181566);
+    animation: sleigh-flight 8s linear both;
+}
+
+@keyframes sleigh-flight {
+    from { transform: translate(-102%, 4vh) rotate(-5deg); }
+    25%  { transform: translate(calc(25vw - 76%), -3vh) rotate(-2deg); }
+    50%  { transform: translate(calc(50vw - 50%), 2vh) rotate(4deg); }
+    75%  { transform: translate(calc(75vw - 24%), 5vh) rotate(-1deg); }
+    to   { transform: translate(calc(100vw + 2%), -4vh) rotate(-7deg); }
+}
+
+#pelak21 {
+    --scene-height: min(25vw, 29vh);
+    padding-top: var(--scene-height);
+    background-clip: content-box;
+
+    &::after, > .torn-paper-top { top: var(--scene-height); }
+
+    .winter-scene {
+        position: absolute;
+        inset: 0 0 auto;
+        height: calc(var(--scene-height) + clamp(16px, 2.4vw, 4vh));
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-inline: 7%;
+        pointer-events: none;
+        z-index: 4;
+    }
+
+    .snowman { height: 75%; }
+    .christmas-tree { height: 94%; }
+
+    @media (max-width: 600px) {
+        --scene-height: min(39vw, 24vh);
+    }
+}
+
+#pelak21::before,
+.tv-frame::after {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    background: url('../images/winter/roof.svg') center / 100% 100% no-repeat;
+    height: clamp(38px, 5.5vw, 9vh);
+}
+
+// Keep the paper edge behind the snow at every viewport size.
+#pelak21 > .torn-paper-top {
+    height: clamp(19px, 2.75vw, 4.5vh);
+}
+
+#pelak21::before {
+    z-index: 5;
+    top: var(--scene-height);
+    left: -2%;
+    width: 104%;
+    transform: scaleX(-1);
+}
+
+#pelak21 .p21__cover h2 {
+    position: relative;
+
+    &::before {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        background: url('../images/winter/drift.svg') center / contain no-repeat;
+        width: 36%;
+        aspect-ratio: 240 / 46;
+        left: 4%;
+        top: -9%;
+    }
+}
+
+.tv-frame::after {
+    width: 92%;
+    left: 4%;
+    top: 0;
+    transform: translateY(-56%);
+
+    @media (max-width: 480px) {
+        width: 106%;
+        left: -3%;
+        // The mobile cabinet is scaled to 120% around its center.
+        top: -10%;
+    }
+}
+
+// Let the cord meet the torn video edge, outside the pinned hero.
+.mantel-garland {
+    position: relative;
+    z-index: 2;
+    margin-top: -1rem;
+    overflow: hidden;
+    pointer-events: none;
+
+    img {
+        display: block;
+        width: 100%;
+        max-width: none;
+    }
+
+    @media (min-width: 1025px) {
+        margin-bottom: max(-8vw, -12vh);
+    }
+
+    @media (max-width: 700px) {
+        // Keep the three middle stockings large enough to see.
+        img {
+            width: 200%;
+            margin-left: -50%;
+        }
+    }
+}
